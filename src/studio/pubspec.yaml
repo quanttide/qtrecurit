@@ -1,7 +1,7 @@
 name: qtrecurit_studio
 description: "量潮招聘"
 publish_to: "none"
-version: 0.1.0-alpha.1
+version: 0.2.0
 
 environment:
   sdk: ^3.12.2
@@ -23,5 +23,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    # mock 数据：本地演示，后续替换为 API
-    - assets/mock/recommendations.json
+    # 考核载荷：由 scripts/sync-studio-data.mjs 从 src/lite/data/assessment 生成，不手改
+    - assets/assessment/
