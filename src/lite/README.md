@@ -1,0 +1,39 @@
+# 量潮招聘 Lite
+
+求职者端：微信式外壳——顶部 AppBar「量潮招聘」，底部三页签（考核 / 评分 / 我的）。考核台给出三级漏斗与通往考核过程、评分规则、教学实习、投递材料的入口；候选人在这里看自己这一侧的四件事：我在哪一级、每一步交什么、按什么算分、我的档案长什么样。
+
+与 `src/site` 同为 React + Vite + TypeScript，样式只用站内已有的 CSS 变量，一眼认出是同一个站。Site 是公开讲考核的门户，Lite 是候选人自己这一侧；Studio 是考核者视角，与 Lite 是同一套数据的两个视角（字段同构、权限不同）。
+
+## 开发
+
+```bash
+npm install
+npm run dev      # 本地预览
+npm run build    # tsc + vite 构建
+npm run lint
+npm test
+```
+
+## 结构
+
+```
+data/assessment/          # 考核内容库（一文件一个小节，文字源自 site 考核页与报名页）
+public/logo200.png        # 站标，与 site 同一份（cmp 字节一致）
+src/
+├── models/assessment.ts  # 考核契约（Section / Block / Item / Tier）与按名取小节
+├── pages/                # 页签三页：Home（三级漏斗 + 入口 + 心态/支持资源/预期）/ Scoring / Mine
+│                         # 压入三页：Process / Teaching / Materials，隐藏页签
+├── components/           # AppBar / TabBar / SectionView（按块渲染小节）
+└── routes.ts             # 路由路径与页签的唯一来源
+```
+
+## 数据面
+
+契约静态先行：页面只认 `models/assessment.ts` 的 `Section` 形状，数据源当前为仓内静态载荷；Provider 接通后换数据源（考核说明 `GET /api/v1/assessments`、候选人档案 `GET /api/v1/candidates/{id}`），页面不动。v0 不接服务端，`data/` 之外没有请求。
+
+文字只换载体、不改写：正本是 `src/site/src/pages/Assessment.tsx` 与 `Application.tsx`，`src/models/assessment.test.ts` 逐句比对，site 改了这里必须同步。联盟档案 `data/profile/qtrecurit/assessment.md` 是旧口径（缺三级漏斗、评分规则、教学实习三节），不作正本。
+
+## 待接
+
+- 我的：Provider 的查询凭证档案（评估记录与信任记录同构）
+- 发版：版本号与 `lite/*` tag 归用户，上线走 `quanttide-site-release`

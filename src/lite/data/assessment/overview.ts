@@ -1,0 +1,9 @@
+import type { Section } from '../../src/models/assessment'
+
+// 考核页页首标题（site 考核页 h2 原文，无直属段落）
+const section: Section = {
+  name: 'overview',
+  title: '以真实创业环境为中心的招聘考核机制',
+  blocks: [],
+}
+export default section
