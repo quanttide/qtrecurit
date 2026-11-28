@@ -8,13 +8,14 @@
 |------|------|------|
 | Site 客户端 | React（招聘官网） | `src/site`，`npm run build` 产出 dist/，域名 `recurit.quanttide.com`（二级主站） |
 | Studio 客户端 | Flutter Web（推荐信工作台） | `src/studio`，`flutter build web --release` 产出站点，域名 `studio.recurit.quanttide.com` |
-| 发布分发 | 阿里云 OSS 桶 `qtrecurit-site` / `qtrecurit-studio` | 静态网站托管（index.html 默认页）+ 公共读 |
-| CDN | 阿里云 CDN `recurit.quanttide.com`（site）/ `studio.recurit.quanttide.com`（studio） | 源站 OSS（域名回源）；site 用泛域名证书 `*.quanttide.com`，studio 用 SAN 证书 `recurit.quanttide.com + *.recurit.quanttide.com`（acme.sh 签发，续期后重跑 `scripts/configure-*.sh`） |
+| Lite 客户端 | React（求职者端） | `src/lite`，`npm run build` 产出 dist/，域名 `lite.recurit.quanttide.com` |
+| 发布分发 | 阿里云 OSS 桶 `qtrecurit-site` / `qtrecurit-studio` / `qtrecurit-lite` | 静态网站托管（index.html 默认页）+ 公共读 |
+| CDN | 阿里云 CDN `recurit.quanttide.com`（site）/ `studio.recurit.quanttide.com`（studio）/ `lite.recurit.quanttide.com`（lite） | 源站 OSS（域名回源）；site 用泛域名证书 `*.quanttide.com`，studio 与 lite 共用 SAN 证书 `recurit.quanttide.com + *.recurit.quanttide.com`（acme.sh 签发，续期后重跑 `scripts/configure-studio-cdn.sh` 与 `scripts/configure-lite-cdn.sh`——只更本地证书不重跑脚本，CDN 上会挂过期证书） |
 | 服务端 | Go provider（`src/provider`） | 独立部署，见 `.github/workflows/provider.yml`，不在本 IaC 范围 |
 
 ## 本 IaC 范围
 
-- **应用级**（`qtrecurit-<env>` 命名）：OSS 发布分发桶 `qtrecurit-site`（`site.tf`）、`qtrecurit-studio`（`studio.tf`）：桶 + 静态网站托管 + 公共读 + 关闭阻止公共访问
+- **应用级**（`qtrecurit-<env>` 命名）：OSS 发布分发桶 `qtrecurit-site`（`site.tf`）、`qtrecurit-studio`（`studio.tf`）、`qtrecurit-lite`（`lite.tf`）：桶 + 静态网站托管 + 公共读 + 关闭阻止公共访问
 - **不含** CDN / DNS / 证书（无组织级 IaC 先例，在控制台配置并记录于本文件）
 
 ## site 客户端发布
@@ -26,6 +27,13 @@
 
 - 基础设施：`terraform apply`（`studio.tf`）
 - 构建上传：`.github/workflows/deploy-studio.yml`（推送 tag `studio/*` 触发 → flutter build web → ossutil cp → 刷新 CDN）
+
+## lite 客户端发布
+
+- 基础设施：`terraform apply`（`lite.tf`）
+- 构建上传：`.github/workflows/deploy-lite.yml`（推送 tag `lite/*` 触发 → npm build → ossutil cp → 刷新 CDN）
+- 仓库变量：`OSS_BUCKET_LITE` / `CDN_DOMAIN_LITE`（部署参数不进代码，见 `docs/dev-guide/deploy-parameters.md`）
+- CDN 首建：`aliyun cdn AddCdnDomain`（源站 `qtrecurit-lite.oss-cn-hangzhou.aliyuncs.com`，port 443）+ `scripts/configure-lite-cdn.sh`（证书 + DNS CNAME）
 
 ## 关键操作记录（手动部署踩坑）
 

@@ -5,6 +5,7 @@
 ### Added
 
 - 新增 `src/lite` 求职者端（v0 静态考核台）：页签三页（考核台/评分/我的）与压入三页（考核过程/教学实习/投递材料），内容取自 site 考核页与报名页并由测试逐句比对；契约静态先行，暂不接服务端
+- lite 发布链路首次铺通：`manifests/terraform/lite.tf`（桶 `qtrecurit-lite`）+ `.github/workflows/deploy-lite.yml`（`lite/*` tag 触发）+ `scripts/configure-lite-cdn.sh`（证书与 DNS）+ 仓库变量 `OSS_BUCKET_LITE`/`CDN_DOMAIN_LITE`，域名 `lite.recurit.quanttide.com`；studio 证书 11-10 到期致 HTTPS 打不开，重跑 `configure-studio-cdn.sh` 修复
 
 ### Removed
 
