@@ -17,6 +17,11 @@ function Home() {
         <p>
           这里汇集量潮科技自营岗位与合作雇主的在招机会。你可以按就业类型浏览岗位，也可以直接进入感兴趣的雇主主页了解详情与应聘方式。
         </p>
+        <p>
+          <Link to="/positions/assessment">
+            不确定从哪开始？先看三级漏斗——正式考核、教学实习、学员怎么串，上一级不过淘汰到下一级 →
+          </Link>
+        </p>
       </section>
 
       <section className="join-section">

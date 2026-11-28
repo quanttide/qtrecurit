@@ -74,12 +74,25 @@ function EmployerPage() {
           <strong>{employer.applyEmail}</strong>，邮件主题注明
           「{employer.subjectFormat}」。初审通过者将通知面试。
         </p>
-        {employer.id === 'qttech' && (
+        {(employer.id === 'qttech' || employer.id === 'qtacademy') && (
           <p>
             <Link to="/positions/application">查看简历和求职信要求 →</Link>
           </p>
         )}
       </section>
+
+      {/* 教学实习考核：与量潮科技的实习考核并列，详情在考核页 */}
+      {employer.id === 'qtacademy' && (
+        <section className="join-section">
+          <h2>教学实习考核方式</h2>
+          <p>
+            教学实习是量潮实训基地的培养路径，题目是正式考核的青春版：任选量潮课堂的一门课学习并交付成果，成果要有自己的创造，经实训基地代表大会审议一致通过。上一级不过淘汰到下一级——教学实习不通过，进入量潮课堂作为学员。
+          </p>
+          <p>
+            <Link to="/positions/assessment">查看完整考核方式 →</Link>
+          </p>
+        </section>
+      )}
 
       {/* 量潮自营的实习考核与兼职流程；后续多雇主时改为按雇主配置 */}
       {employer.id === 'qttech' && (

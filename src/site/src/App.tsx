@@ -31,11 +31,22 @@ export function Layout() {
             </NavLink>
             <NavLink
               to="/positions"
-              className={({ isActive }) =>
-                isActive || location.pathname.startsWith('/positions/') ? 'active' : ''
+              className={() =>
+                location.pathname.startsWith('/positions') &&
+                location.pathname !== '/positions/assessment'
+                  ? 'active'
+                  : ''
               }
             >
               岗位
+            </NavLink>
+            <NavLink
+              to="/positions/assessment"
+              className={() =>
+                location.pathname === '/positions/assessment' ? 'active' : ''
+              }
+            >
+              考核
             </NavLink>
             <NavLink
               to="/employers"

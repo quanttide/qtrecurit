@@ -16,6 +16,8 @@ describe('页面渲染冒烟', () => {
     { path: '/employers', expect: '合作雇主' },
     { path: '/employers/qttech', expect: '实习考核方式' },
     { path: '/employers/qttech', expect: '量潮科技' },
+    { path: '/employers/qtacademy', expect: '教学实习考核方式' },
+    { path: '/employers/qtacademy', expect: '量潮实训基地' },
   ]
 
   for (const { path, expect: text } of routes) {
@@ -37,6 +39,7 @@ describe('页面渲染冒烟', () => {
     )
     expect(screen.getByText('首页')).toBeInTheDocument()
     expect(screen.getByText('岗位')).toBeInTheDocument()
+    expect(screen.getByText('考核')).toBeInTheDocument()
     expect(screen.getByText('雇主')).toBeInTheDocument()
   })
 
