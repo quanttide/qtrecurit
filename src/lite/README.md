@@ -25,6 +25,10 @@ src/
 │                         # 压入三页：Process / Teaching / Materials，隐藏页签
 ├── components/           # AppBar / TabBar / SectionView（按块渲染小节）
 └── routes.ts             # 路由路径与页签的唯一来源
+tests/                    # 集成测试：按候选人动线驱动整个 App（见 tests/README.md）
+├── support/user.tsx       # 基础层：挂载 App，只暴露用户看得见、点得到的动作
+├── user-journey.test.tsx # 用例层：完整动线 + 考核台五个入口逐个点
+└── deep-link.test.tsx    # 用例层：深链直达、转发链接、打错地址
 ```
 
 ## 数据面
