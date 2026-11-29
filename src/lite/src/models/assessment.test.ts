@@ -36,18 +36,17 @@ describe('考核内容库', () => {
     expect(sections.map((item) => item.name)).toEqual(EXPECTED_NAMES)
   })
 
-  it('四级漏斗四级，顺序按 site', () => {
+  it('三级漏斗三级，顺序按 site', () => {
     const tiers = section('tiers')
     expect(tiers).toBeDefined()
     const flow = tiers?.blocks.find((block) => block.kind === 'tiers')
     expect(flow?.kind).toBe('tiers')
     if (flow?.kind !== 'tiers') return
-    expect(flow.tiers.map((tier) => tier.name)).toEqual(['标准模式', '众包模式', '课堂模式', '学员'])
+    expect(flow.tiers.map((tier) => tier.name)).toEqual(['标准模式', '众包模式', '课堂模式'])
     expect(flow.tiers.map((tier) => tier.owner)).toEqual([
       '量潮科技',
       '量潮科技 / 量潮实训基地',
       '量潮实训基地',
-      '量潮课堂',
     ])
   })
 

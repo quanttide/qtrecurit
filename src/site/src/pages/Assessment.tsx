@@ -4,8 +4,8 @@ function Assessment() {
       <section className="join-section">
         <h2>以真实创业环境为中心的招聘考核机制</h2>
 
-        <h3>四级漏斗</h3>
-        <p>我们的选拔分四级：标准模式、众包模式、课堂模式、学员。上一级不过，淘汰到下一级。</p>
+        <h3>三级漏斗</h3>
+        <p>我们的选拔分三级：标准模式、众包模式、课堂模式。上一级不过，淘汰到下一级。</p>
         <div className="tier-flow">
           <div className="tier-step">
             <h4>标准模式</h4>
@@ -23,12 +23,6 @@ function Assessment() {
             <h4>课堂模式</h4>
             <p className="tier-owner">量潮实训基地</p>
             <p>任选量潮课堂的一门课学习并交付成果，成果要有自己的创造；经实训基地代表大会审议一致通过。</p>
-          </div>
-          <div className="tier-link">不过<br />↓</div>
-          <div className="tier-step">
-            <h4>学员</h4>
-            <p className="tier-owner">量潮课堂</p>
-            <p>在量潮课堂学习。自己能学会即免费，需要我们花时间教、要课时的才是付费学员。</p>
           </div>
         </div>
 
@@ -73,7 +67,7 @@ function Assessment() {
           <li><strong>学习</strong>：完成该课程的全部学习内容。</li>
           <li><strong>交付</strong>：提交学习成果，成果必须包含自己的创造——复现课程示例不计。成果通过 hr 邮箱（hr@quanttide.com）提交，与投递同一渠道。</li>
           <li><strong>审议</strong>：成果经实训基地代表大会审议一致通过，即为通过。</li>
-          <li><strong>不通过</strong>：淘汰到学员，进入量潮课堂继续学习。</li>
+          <li><strong>不通过</strong>：进入量潮课堂继续学习。</li>
         </ol>
 
         <h3>从「学生心态」到「乙方心态」</h3>

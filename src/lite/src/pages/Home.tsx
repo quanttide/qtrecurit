@@ -12,7 +12,7 @@ const ENTRIES = [
   { to: ROUTE_PATHS.materials, label: '求职信要求' },
 ]
 
-// 考核台（页签根页）：四级漏斗在前，接着是通往各页的入口，再往下是心态、支持资源与预期
+// 考核台（页签根页）：三级漏斗在前，接着是通往各页的入口，再往下是心态、支持资源与预期
 function Home() {
   const overview = section('overview')
   const tiers = section('tiers')

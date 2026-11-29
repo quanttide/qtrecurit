@@ -7,7 +7,7 @@ import App from './App'
 describe('页面渲染冒烟', () => {
   const routes = [
     { path: '/', text: '以真实创业环境为中心的招聘考核机制' },
-    { path: '/', text: '四级漏斗' },
+    { path: '/', text: '三级漏斗' },
     { path: '/', text: '从「学生心态」到「乙方心态」' },
     { path: '/process', text: '「微型创业」式考核' },
     { path: '/process', text: '具体的考核过程' },

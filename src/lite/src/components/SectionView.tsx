@@ -20,7 +20,7 @@ function List({ block }: { block: Extract<Block, { kind: 'list' }> }) {
   return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>
 }
 
-// 四级漏斗：卡片之间是 site 的「不过 ↓」降级标注
+// 三级漏斗：卡片之间是 site 的「不过 ↓」降级标注
 function TierFlow({ block }: { block: Extract<Block, { kind: 'tiers' }> }) {
   return (
     <div className="tierFlow">
@@ -43,7 +43,7 @@ function TierFlow({ block }: { block: Extract<Block, { kind: 'tiers' }> }) {
   )
 }
 
-// 一个块：site 里的 <p> / <ol> / <ul> / 四级漏斗 / 段末外链，逐块照搬
+// 一个块：site 里的 <p> / <ol> / <ul> / 三级漏斗 / 段末外链，逐块照搬
 function BlockView({ block }: { block: Block }) {
   switch (block.kind) {
     case 'p':
