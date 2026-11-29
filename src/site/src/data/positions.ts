@@ -37,14 +37,14 @@ export const positions: Position[] = [
     employerId: 'qttech',
   },
   {
-    name: '商务经理',
+    name: '市场经理',
     employment: '实习',
     category: '市场类',
     duty: '负责市场调研、品牌推广、客户关系管理、市场营销策划及销售渠道建设等工作。',
     employerId: 'qttech',
   },
   {
-    name: '人事经理',
+    name: '行政经理',
     employment: '实习',
     category: '职能类',
     duty: '负责财务管理、法务管理、人力资源及其他职能支持工作。',
