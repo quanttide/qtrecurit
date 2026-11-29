@@ -25,7 +25,7 @@ export function AppRoutes() {
   )
 }
 
-// 外壳：微信式顶栏 + 页签根页底部导航；考核过程、教学实习与投递材料为压入页
+// 外壳：微信式顶栏 + 页签根页底部导航；考核过程、课堂模式与投递材料为压入页
 function App() {
   return (
     <BrowserRouter>

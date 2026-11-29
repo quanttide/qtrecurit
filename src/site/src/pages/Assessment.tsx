@@ -4,17 +4,23 @@ function Assessment() {
       <section className="join-section">
         <h2>以真实创业环境为中心的招聘考核机制</h2>
 
-        <h3>三级漏斗</h3>
-        <p>我们的选拔分三级：正式考核、教学实习、学员。上一级不过，淘汰到下一级。</p>
+        <h3>四级漏斗</h3>
+        <p>我们的选拔分四级：标准模式、众包模式、课堂模式、学员。上一级不过，淘汰到下一级。</p>
         <div className="tier-flow">
           <div className="tier-step">
-            <h4>正式考核</h4>
-            <p className="tier-owner">量潮科技正式实习</p>
+            <h4>标准模式</h4>
+            <p className="tier-owner">量潮科技</p>
             <p>扮演量潮的合作伙伴 OPC，数据、课堂、云、咨询四个方向选其一，完成一次客户付费任务并收获客户好评；经实训基地、公司、联盟三级代表大会与创始人审议一致通过。</p>
           </div>
           <div className="tier-link">不过<br />↓</div>
           <div className="tier-step">
-            <h4>教学实习</h4>
+            <h4>众包模式</h4>
+            <p className="tier-owner">量潮科技 / 量潮实训基地</p>
+            <p>为量潮课堂班课做推广，按客户初次购买实际支付的课程费用的 10% 计提提成，累计满 100 元后以现金结算。推广人可以是公司成员、实训基地成员、招聘渠道人员、众包人员与课堂成员。</p>
+          </div>
+          <div className="tier-link">不过<br />↓</div>
+          <div className="tier-step">
+            <h4>课堂模式</h4>
             <p className="tier-owner">量潮实训基地</p>
             <p>任选量潮课堂的一门课学习并交付成果，成果要有自己的创造；经实训基地代表大会审议一致通过。</p>
           </div>
@@ -60,8 +66,8 @@ function Assessment() {
           <li><strong>审议结果</strong>：前三项评定完成后，成果须经实训基地代表大会、公司代表大会、联盟代表大会及创始人等审议，并取得一致通过；未获一致通过的，考核不通过。</li>
         </ol>
 
-        <h3>教学实习考核标准</h3>
-        <p>教学实习由量潮实训基地组织，题目是正式考核的青春版——结构相同，只降难度。</p>
+        <h3>课堂模式考核标准</h3>
+        <p>课堂模式由量潮实训基地组织，题目是标准模式的青春版——结构相同，只降难度。</p>
         <ol>
           <li><strong>选课</strong>：任选量潮课堂的一门课程，课程全部通过 class.quanttide.com 访问。</li>
           <li><strong>学习</strong>：完成该课程的全部学习内容。</li>

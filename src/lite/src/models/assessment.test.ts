@@ -36,15 +36,16 @@ describe('考核内容库', () => {
     expect(sections.map((item) => item.name)).toEqual(EXPECTED_NAMES)
   })
 
-  it('三级漏斗三级，顺序按 site', () => {
+  it('四级漏斗四级，顺序按 site', () => {
     const tiers = section('tiers')
     expect(tiers).toBeDefined()
     const flow = tiers?.blocks.find((block) => block.kind === 'tiers')
     expect(flow?.kind).toBe('tiers')
     if (flow?.kind !== 'tiers') return
-    expect(flow.tiers.map((tier) => tier.name)).toEqual(['正式考核', '教学实习', '学员'])
+    expect(flow.tiers.map((tier) => tier.name)).toEqual(['标准模式', '众包模式', '课堂模式', '学员'])
     expect(flow.tiers.map((tier) => tier.owner)).toEqual([
-      '量潮科技正式实习',
+      '量潮科技',
+      '量潮科技 / 量潮实训基地',
       '量潮实训基地',
       '量潮课堂',
     ])
@@ -78,7 +79,7 @@ describe('考核内容库', () => {
     expect(items.items[3].gate).toBe(true)
   })
 
-  it('评估四维度、教学实习五步、简历四条、求职信三条', () => {
+  it('评估四维度、课堂模式五步、简历四条、求职信三条', () => {
     const list = (name: string) => {
       const block = section(name)?.blocks.find((item) => item.kind === 'list')
       return block?.kind === 'list' ? block : undefined

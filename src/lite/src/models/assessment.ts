@@ -2,7 +2,7 @@
 // 正本是 site 的考核页与报名页（src/site/src/pages/Assessment.tsx、Application.tsx）：
 // 这里只搬文字、不改写，字段逐条对回站内小节，不自创结构
 
-// 三级漏斗的一级（考核页「三级漏斗」）
+// 四级漏斗的一级（考核页「四级漏斗」）
 export interface Tier {
   name: string
   owner: string
@@ -24,7 +24,7 @@ export type Block =
   | { kind: 'p'; text: string }
   // 列表（site 的 <ol> / <ul>）
   | { kind: 'list'; ordered: boolean; items: Item[] }
-  // 三级漏斗卡片流（site 的 .tier-flow）
+  // 四级漏斗卡片流（site 的 .tier-flow）
   | { kind: 'tiers'; tiers: Tier[] }
   // 段末外链句（报名页的公众号文章）
   | { kind: 'link'; lead: string; text: string; url: string }

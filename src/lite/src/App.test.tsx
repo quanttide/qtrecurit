@@ -7,7 +7,7 @@ import App from './App'
 describe('页面渲染冒烟', () => {
   const routes = [
     { path: '/', text: '以真实创业环境为中心的招聘考核机制' },
-    { path: '/', text: '三级漏斗' },
+    { path: '/', text: '四级漏斗' },
     { path: '/', text: '从「学生心态」到「乙方心态」' },
     { path: '/process', text: '「微型创业」式考核' },
     { path: '/process', text: '具体的考核过程' },
@@ -15,7 +15,7 @@ describe('页面渲染冒烟', () => {
     { path: '/scoring', text: '评估标准与结果' },
     { path: '/scoring', text: '评分规则' },
     { path: '/scoring', text: '审议结果' },
-    { path: '/teaching', text: '教学实习考核标准' },
+    { path: '/teaching', text: '课堂模式考核标准' },
     { path: '/teaching', text: /复现课程示例不计/ },
     { path: '/materials', text: '简历要求' },
     { path: '/materials', text: '求职信要求' },
@@ -58,7 +58,7 @@ describe('页面渲染冒烟', () => {
     render(<App />)
     const nav = screen.getByRole('navigation', { name: '考核内容' })
     expect(nav).toHaveTextContent('具体的考核过程')
-    expect(nav).toHaveTextContent('教学实习考核标准')
+    expect(nav).toHaveTextContent('课堂模式考核标准')
     expect(nav).toHaveTextContent('简历要求')
     expect(nav).toHaveTextContent('求职信要求')
   })

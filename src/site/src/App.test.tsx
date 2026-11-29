@@ -16,7 +16,7 @@ describe('页面渲染冒烟', () => {
     { path: '/employers', expect: '合作雇主' },
     { path: '/employers/qttech', expect: '实习考核方式' },
     { path: '/employers/qttech', expect: '量潮科技' },
-    { path: '/employers/qtacademy', expect: '教学实习考核方式' },
+    { path: '/employers/qtacademy', expect: '课堂模式考核方式' },
     { path: '/employers/qtacademy', expect: '量潮实训基地' },
   ]
 

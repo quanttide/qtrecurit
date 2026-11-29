@@ -17,7 +17,7 @@ export const TABS = [
 
 export type TabIcon = (typeof TABS)[number]['icon']
 
-// 页签根路径显示底部导航；考核过程、教学实习、投递材料为压入页，按微信惯例隐藏页签
+// 页签根路径显示底部导航；考核过程、课堂模式、投递材料为压入页，按微信惯例隐藏页签
 const TAB_PATHS: string[] = [ROUTE_PATHS.assessment, ROUTE_PATHS.scoring, ROUTE_PATHS.mine]
 
 export function isTabPath(pathname: string): boolean {

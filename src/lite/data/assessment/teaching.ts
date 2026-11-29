@@ -1,13 +1,13 @@
 import type { Section } from '../../src/models/assessment'
 
-// 教学实习考核标准五步。文字源自 site 考核页「教学实习考核标准」（不改写，只换载体）
+// 课堂模式考核标准五步。文字源自 site 考核页「课堂模式考核标准」（不改写，只换载体）
 const section: Section = {
   name: 'teaching',
-  title: '教学实习考核标准',
+  title: '课堂模式考核标准',
   blocks: [
     {
       kind: 'p',
-      text: '教学实习由量潮实训基地组织，题目是正式考核的青春版——结构相同，只降难度。',
+      text: '课堂模式由量潮实训基地组织，题目是标准模式的青春版——结构相同，只降难度。',
     },
     {
       kind: 'list',

@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ROUTE_PATHS, isTabPath } from '../routes'
 
-// 顶部 AppBar（微信式）：页签根页居中标题；压入页（考核过程/教学实习/投递材料）左侧返回——
+// 顶部 AppBar（微信式）：页签根页居中标题；压入页（考核过程/课堂模式/投递材料）左侧返回——
 // 有历史可退则弹栈，深链直达则回考核台
 function AppBar() {
   const { pathname } = useLocation()

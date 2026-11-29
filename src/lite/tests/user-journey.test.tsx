@@ -5,12 +5,12 @@ import { openApp } from './support/user'
 // 以及页签 / 返回这两个微信式外壳的接缝有没有接对——不看实现，只看用户看到的。
 
 describe('候选人动线', () => {
-  it('从三级漏斗一路走到我的档案', async () => {
+  it('从四级漏斗一路走到我的档案', async () => {
     const u = openApp('/')
 
     // 第一眼：这是什么、我在哪一级
     u.seeHeading('以真实创业环境为中心的招聘考核机制')
-    u.seeHeading('三级漏斗')
+    u.seeHeading('四级漏斗')
     u.see('上一级不过，淘汰到下一级')
     expect(u.tabs()).toEqual(['考核', '评分', '我的'])
     expect(u.hasBack()).toBe(false)
@@ -65,7 +65,7 @@ describe('候选人动线', () => {
 const ENTRIES: { label: string; tabRoot: boolean }[] = [
   { label: '具体的考核过程 →', tabRoot: false },
   { label: '评估标准与结果 →', tabRoot: true },
-  { label: '教学实习考核标准 →', tabRoot: false },
+  { label: '课堂模式考核标准 →', tabRoot: false },
   { label: '简历要求 →', tabRoot: false },
   { label: '求职信要求 →', tabRoot: false },
 ]

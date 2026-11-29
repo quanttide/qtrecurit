@@ -7,12 +7,12 @@ import { ROUTE_PATHS } from '../routes'
 const ENTRIES = [
   { to: ROUTE_PATHS.process, label: '具体的考核过程' },
   { to: ROUTE_PATHS.scoring, label: '评估标准与结果' },
-  { to: ROUTE_PATHS.teaching, label: '教学实习考核标准' },
+  { to: ROUTE_PATHS.teaching, label: '课堂模式考核标准' },
   { to: ROUTE_PATHS.materials, label: '简历要求' },
   { to: ROUTE_PATHS.materials, label: '求职信要求' },
 ]
 
-// 考核台（页签根页）：三级漏斗在前，接着是通往各页的入口，再往下是心态、支持资源与预期
+// 考核台（页签根页）：四级漏斗在前，接着是通往各页的入口，再往下是心态、支持资源与预期
 function Home() {
   const overview = section('overview')
   const tiers = section('tiers')
