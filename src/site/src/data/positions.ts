@@ -53,27 +53,6 @@ export const positions: Position[] = [
 
   // 量潮实训基地——教学实习：全部初级岗；与公司按手艺分层配对（助理 vs 经理），技术手艺由工程师岗承接
   {
-    name: '产品助理',
-    employment: '实习',
-    category: '产品类',
-    duty: '负责产品规划、需求分析、产品设计、产品运营、项目管理及产品市场推广策略制定等工作。',
-    employerId: 'qtacademy',
-  },
-  {
-    name: '商务助理',
-    employment: '实习',
-    category: '市场类',
-    duty: '负责市场调研、品牌推广、客户关系管理、市场营销策划及销售渠道建设等工作。',
-    employerId: 'qtacademy',
-  },
-  {
-    name: '人事助理',
-    employment: '实习',
-    category: '职能类',
-    duty: '负责财务管理、法务管理、人力资源及其他职能支持工作。',
-    employerId: 'qtacademy',
-  },
-  {
     name: '数据工程师',
     employment: '实习',
     category: '技术类',
@@ -85,6 +64,20 @@ export const positions: Position[] = [
     employment: '实习',
     category: '技术类',
     duty: '负责前后端功能的设计与开发、联调与交付、线上问题排查及全链路技术支持等工作。',
+    employerId: 'qtacademy',
+  },
+  {
+    name: '产品助理',
+    employment: '实习',
+    category: '产品类',
+    duty: '负责产品规划、需求分析、产品设计、产品运营、项目管理及产品市场推广策略制定等工作。',
+    employerId: 'qtacademy',
+  },
+  {
+    name: '商务助理',
+    employment: '实习',
+    category: '市场类',
+    duty: '负责市场调研、品牌推广、客户关系管理、市场营销策划及销售渠道建设等工作。',
     employerId: 'qtacademy',
   },
   {
@@ -113,6 +106,13 @@ export const positions: Position[] = [
     employment: '实习',
     category: '市场类',
     duty: '负责对外关系与媒体沟通、舆情监测与危机应对、公司对外发声与公共形象维护等工作。',
+    employerId: 'qtacademy',
+  },
+  {
+    name: '人事助理',
+    employment: '实习',
+    category: '职能类',
+    duty: '负责财务管理、法务管理、人力资源及其他职能支持工作。',
     employerId: 'qtacademy',
   },
   {
