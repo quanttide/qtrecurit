@@ -10,6 +10,10 @@
 - Studio 重建为考核者工作台并发布 v0.2.0：考核标准与候选人空态两页，契约与 Lite 同名同字段，载荷由 `scripts/sync-studio-data.mjs` 从 Lite 生成、Lite 侧测试逐字段兜底；线上 8 月那版作废「候选人透明窗口」被覆盖
 - lite 发布链路首次铺通：`manifests/terraform/lite.tf`（桶 `qtrecurit-lite`）+ `.github/workflows/deploy-lite.yml`（`lite/*` tag 触发）+ `scripts/configure-lite-cdn.sh`（证书与 DNS）+ 仓库变量 `OSS_BUCKET_LITE`/`CDN_DOMAIN_LITE`，域名 `lite.recurit.quanttide.com`；studio 证书 11-10 到期致 HTTPS 打不开，重跑 `configure-studio-cdn.sh` 修复
 
+### Changed
+
+- 课堂模式重写：任选一个课程，完成一个完整的作品，即可有机会选拔为班委，带领其他人一起学习；作品提交入口 recurit@quanttide.cn；审议者改为对应班级的代表大会；不提内部制度沿革，`src/lite` 考核台与 `src/studio` 资产同步
+
 ### Removed
 
 - Studio 移除「候选人透明窗口」整套实现（凭证查询/推荐信/评估记录/信任记录/授权管理五页，含 lib/、test/、docs/ 规划与 mock 数据）——该设计已判过时；Studio 改为企业/招聘者工作台，第一版只服务量潮自己，Flutter 脚手架保留

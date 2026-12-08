@@ -22,7 +22,7 @@ function Assessment() {
           <div className="tier-step">
             <h4>课堂模式</h4>
             <p className="tier-owner">量潮实训基地</p>
-            <p>任选量潮课堂的一门课学习并交付成果，成果要有自己的创造；经实训基地代表大会审议一致通过。</p>
+            <p>任选量潮课堂的一个课程，完成一个完整的作品，即可有机会选拔为班委，带领其他人一起学习；作品经对应班级的代表大会审议。报名入口 recurit@quanttide.cn。</p>
           </div>
         </div>
 
@@ -61,13 +61,13 @@ function Assessment() {
         </ol>
 
         <h3>课堂模式考核标准</h3>
-        <p>课堂模式由量潮实训基地组织，题目是标准模式的青春版——结构相同，只降难度。</p>
+        <p>课堂模式由量潮实训基地组织，任选一个课程，完成一个完整的作品，即可有机会选拔为班委。</p>
         <ol>
-          <li><strong>选课</strong>：任选量潮课堂的一门课程，课程全部通过 class.quanttide.com 访问。</li>
-          <li><strong>学习</strong>：完成该课程的全部学习内容。</li>
-          <li><strong>交付</strong>：提交学习成果，成果必须包含自己的创造——复现课程示例不计。成果通过 hr 邮箱（hr@quanttide.com）提交，与投递同一渠道。</li>
-          <li><strong>审议</strong>：成果经实训基地代表大会审议一致通过，即为通过。</li>
-          <li><strong>不通过</strong>：进入量潮课堂继续学习。</li>
+          <li><strong>选课</strong>：任选量潮课堂的一个课程，课程全部通过 class.quanttide.com 访问。</li>
+          <li><strong>作品</strong>：完成一个完整的作品，作品必须包含自己的创造——复现课程示例不计。</li>
+          <li><strong>提交</strong>：作品通过 recurit@quanttide.cn 提交，与报名同一渠道。</li>
+          <li><strong>选拔</strong>：作品经对应班级的代表大会审议，通过后有机会选拔为班委；选拔为班委者，带领班上其他人一起学习。</li>
+          <li><strong>未选拔</strong>：未选拔为班委的，进入量潮课堂继续学习。</li>
         </ol>
 
         <h3>从「学生心态」到「乙方心态」</h3>

@@ -7,21 +7,20 @@ const section: Section = {
   blocks: [
     {
       kind: 'p',
-      text: '课堂模式由量潮实训基地组织，题目是标准模式的青春版——结构相同，只降难度。',
+      text: '课堂模式由量潮实训基地组织，任选一个课程，完成一个完整的作品，即可有机会选拔为班委。',
     },
     {
       kind: 'list',
       ordered: true,
       items: [
-        { name: '选课', detail: '任选量潮课堂的一门课程，课程全部通过 class.quanttide.com 访问。' },
-        { name: '学习', detail: '完成该课程的全部学习内容。' },
+        { name: '选课', detail: '任选量潮课堂的一个课程，课程全部通过 class.quanttide.com 访问。' },
+        { name: '作品', detail: '完成一个完整的作品，作品必须包含自己的创造——复现课程示例不计。' },
         {
-          name: '交付',
-          detail:
-            '提交学习成果，成果必须包含自己的创造——复现课程示例不计。成果通过 hr 邮箱（hr@quanttide.com）提交，与投递同一渠道。',
+          name: '提交',
+          detail: '作品通过 recurit@quanttide.cn 提交，与报名同一渠道。',
         },
-        { name: '审议', detail: '成果经实训基地代表大会审议一致通过，即为通过。' },
-        { name: '不通过', detail: '进入量潮课堂继续学习。' },
+        { name: '选拔', detail: '作品经对应班级的代表大会审议，通过后有机会选拔为班委；选拔为班委者，带领班上其他人一起学习。' },
+        { name: '未选拔', detail: '未选拔为班委的，进入量潮课堂继续学习。' },
       ],
     },
   ],
