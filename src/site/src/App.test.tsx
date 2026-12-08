@@ -43,6 +43,17 @@ describe('页面渲染冒烟', () => {
     expect(screen.getByText('雇主')).toBeInTheDocument()
   })
 
+  // 分工对齐 qtclass：site 给候选人一个通向 lite 考核台的入口，lite 是候选人完整站
+  it('门户通向候选人考核台 lite', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Layout />
+      </MemoryRouter>,
+    )
+    const link = screen.getByRole('link', { name: /进考核台/ })
+    expect(link).toHaveAttribute('href', 'https://lite.recurit.quanttide.com/')
+  })
+
   // BrowserRouter 整树挂载：验证 App 出口本身可渲染（不嵌套 Router）
   it('App 可完整挂载', () => {
     render(<App />)

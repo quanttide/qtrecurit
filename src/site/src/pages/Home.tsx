@@ -22,6 +22,11 @@ function Home() {
             不确定从哪开始？先看三级漏斗——标准模式、众包模式、课堂模式怎么串，上一级不过淘汰到下一级 →
           </Link>
         </p>
+        <p>
+          <a href="https://lite.recurit.quanttide.com/">
+            考核进行中？进考核台——你的考核过程、评分规则、投递材料都在里面 →
+          </a>
+        </p>
       </section>
 
       <section className="join-section">
