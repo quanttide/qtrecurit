@@ -166,5 +166,4 @@ qtrecurit 存量数据（Provider filestore：投递/评估/漏斗/标准）
 ## 相关文档
 
 - [推荐服务化产品设计](./recommendation-service-design.md)：商业模式与三端角色
-- [ROADMAP](../ROADMAP.md)：版本目标与两端分工
 - qtcloud-human 文档体系：BRD → PRD → ADD → 代码 → QA（本架构对应 ADD 层，落地前需补 PRD）
