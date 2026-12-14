@@ -39,7 +39,7 @@ func main() {
 	candidateHandler := api.NewCandidateHandler(st)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", api.Health)
+	mux.HandleFunc("GET /healthz", api.Health)
 
 	// 考评准则只读 API（透明公开，无需登录）：政策 / 筛选标准 / 考核说明
 	mux.HandleFunc("GET /api/v1/policies", policyHandler.ListPolicies)

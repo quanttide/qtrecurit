@@ -33,7 +33,7 @@ func newTestServer(t *testing.T) *httptest.Server {
 	candidateHandler := NewCandidateHandler(st)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", Health)
+	mux.HandleFunc("GET /healthz", Health)
 
 	mux.HandleFunc("GET /api/v1/policies", policyHandler.ListPolicies)
 	mux.HandleFunc("GET /api/v1/policies/{id}", policyHandler.GetPolicy)
@@ -103,7 +103,7 @@ func doJSONAuth(t *testing.T, method, url, token, body string) (*http.Response, 
 
 func TestHealth(t *testing.T) {
 	srv := newTestServer(t)
-	resp, v := doJSON(t, "GET", srv.URL+"/health", "")
+	resp, v := doJSON(t, "GET", srv.URL+"/healthz", "")
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("status: got %d, want 200", resp.StatusCode)
 	}

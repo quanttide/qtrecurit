@@ -25,7 +25,7 @@ go run ./cmd/server
 
 | 域 | 端点 | 鉴权 | 说明 |
 |:---|:-----|:-----|:-----|
-| Health | `GET /health` | 否 | 健康检查 |
+| Health | `GET /healthz` | 否 | 健康检查 |
 | Criteria | `GET /api/v1/policies` | 否 | 政策列表（只读） |
 | Criteria | `GET /api/v1/policies/{id}` | 否 | 政策详情 |
 | Criteria | `GET /api/v1/criteria` | 否 | 筛选标准列表（只读） |
