@@ -52,6 +52,9 @@ func Load(path string) (*Config, error) {
 	if v := os.Getenv("QTRECURIT_STORE_PATH"); v != "" {
 		cfg.Store.Path = v
 	}
+	if v := os.Getenv("QTRECURIT_STORE_KEY"); v != "" {
+		cfg.Store.Key = v
+	}
 	if v := os.Getenv("QTRECURIT_LOG_LEVEL"); v != "" {
 		cfg.Log.Level = v
 	}

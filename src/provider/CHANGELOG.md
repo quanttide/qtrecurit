@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## [0.1.0-alpha.1] - 2026-12-14
+
+### 新增
+
+- 对象存储驱动（`QTRECURIT_STORE_DRIVER=oss`）：一个集合一个对象，整份读出、整对象覆盖写；对象不存在按空集合起步，鉴权/网络/桶不存在直接报错不降级。凭证走 `QTCLOUD_OSS_*`。
+- 补 `Dockerfile`（`CGO_ENABLED=0` 静态构建、非 root、`EXPOSE 8000`）、`manifests/terraform` 的 provider 段（FC 容器 + HTTP 触发器 + 数据桶 `qtrecurit-provider`）与 `deploy-provider.yml`。
+- 配置项 `QTRECURIT_STORE_KEY`（对象键前缀），与 `Config{Driver,Path,Key}` 对齐。
+
 ## [provider/v0.0.1] - 2026-08-09
 
 ### 新增

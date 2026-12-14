@@ -15,3 +15,44 @@ variable "environment" {
   type        = string
   default     = "prod"
 }
+
+variable "image" {
+  description = "provider 的 FC 容器镜像（ACR 地址）。由 CI 注入，实例地址属敏感信息不写默认值"
+  type        = string
+}
+
+variable "fc_memory" {
+  description = "函数内存（MB）"
+  type        = number
+  default     = 512
+}
+
+variable "fc_timeout" {
+  description = "函数超时（秒）"
+  type        = number
+  default     = 60
+}
+
+variable "oss_data_bucket" {
+  description = "provider 运行时数据桶（私有；policies/criteria/assessments 等对象落在这里）"
+  type        = string
+  default     = "qtrecurit-provider"
+}
+
+variable "oss_endpoint" {
+  description = "provider 运行时 OSS 接入点（FC 环境变量 QTCLOUD_OSS_ENDPOINT）"
+  type        = string
+  default     = "oss-cn-hangzhou.aliyuncs.com"
+}
+
+variable "oss_access_key_id" {
+  description = "provider 访问数据桶的 AccessKey ID（注入 FC 环境变量 QTCLOUD_OSS_ACCESS_KEY_ID；会明文落 tfstate，后续换角色注入）"
+  type        = string
+  sensitive   = true
+}
+
+variable "oss_access_key_secret" {
+  description = "provider 访问数据桶的 AccessKey Secret（注入 FC 环境变量 QTCLOUD_OSS_ACCESS_KEY_SECRET；会明文落 tfstate）"
+  type        = string
+  sensitive   = true
+}

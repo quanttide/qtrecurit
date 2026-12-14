@@ -2,7 +2,7 @@
 //
 // 支持两种驱动:
 //   - "file": 本地 JSON 文件存储（开发环境）
-//   - "s3":   对象存储（生产环境，待实现）
+//   - "oss":  对象存储（生产环境，凭证走 QTCLOUD_OSS_*）
 //
 // 使用方式:
 //
@@ -45,8 +45,11 @@ type Config struct {
 
 	// Path 是数据存储路径:
 	//   - file 驱动: 本地目录路径
-	//   - s3 驱动:   bucket 名称
+	//   - oss 驱动:  桶名
 	Path string `json:"path"`
+
+	// Key 是对象的键前缀（oss 驱动）；集合按 {key}/{collection}.json 存对象。
+	Key string `json:"key,omitempty"`
 }
 
 // New 根据配置创建对应的 Store 实现。
@@ -54,8 +57,8 @@ func New(cfg Config) (Store, error) {
 	switch strings.ToLower(cfg.Driver) {
 	case "file", "":
 		return newFileStore(cfg.Path)
-	case "s3":
-		return nil, fmt.Errorf("s3 driver not yet implemented")
+	case "oss", "s3":
+		return newOSSStore(cfg.Path, cfg.Key)
 	default:
 		return nil, fmt.Errorf("unknown store driver: %q", cfg.Driver)
 	}
