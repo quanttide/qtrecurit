@@ -1,38 +1,23 @@
 # ROADMAP — qtrecurit Site
 
-qtrecurit Site 是**对外招聘前台**——招聘启事（岗位要求、报名方式）与招聘数据公开。随多租户平台演进，从量潮静态官网升级为多租户招聘前台（详见仓库根 `ROADMAP.md` 与 `docs/dev-guide/multi-tenant-platform-architecture.md`）。
+qtrecurit Site 是**对外招聘门户**：招聘启事（岗位、考核、报名方式）与招聘数据的公开窗口。招聘的主语是雇主——每个雇主有独立页面，简介、岗位与应聘方式讲清楚，链接可直接转发。
 
-## 版本目标
+与 lite 的分工对齐 qtclass（2026-12-08）：site 是公开门户，给候选人一个通向 lite 考核台的入口；lite 是候选人自己这一侧的完整站，考核全流程站内点得进去、不跳外部；studio 是考核者工作台；provider 是数据服务端。
 
-| 版本 | 内容 | 对应平台阶段 |
-|------|------|-------------|
-| v0.1 | 去静态化：岗位数据 API 化 + 线上投递与凭证查询 | 阶段 1（多租户骨架）前端配合 |
-| v0.2 | 多租户化：品牌配置化、域名路由、招聘数据公开 | 阶段 2（租户前台） |
-| v0.3+ | 信用摘要披露、课堂导流、企业自定义品牌 | 阶段 3（信用背书） |
+## 现状
 
-## v0.1：去静态化与可追踪投递
+- 静态数据：`src/site/src/data/positions.ts`（17 个岗位）与 `employers.ts`（量潮科技、量潮实训基地），改岗位要发版
+- 考核页 `/positions/assessment` 与报名页 `/positions/application` 是考核文字正本（lite 与 studio 的考核载荷由此同步）
+- 首页已有通向 lite 考核台的入口；投递仍为邮件（`hr@quanttide.com`）
+- 页面地图见 `doc/index.md`
 
-- 岗位数据 API 化：`positions.ts` 硬编码 → `GET /positions`（租户上下文），岗位维护进人事云工作台
-- 线上投递：投递表单（基本信息、求职信、简历）→ `POST /applications` → 生成查询凭证
-- 投递状态查询页：凭凭证查进度（已收到 → 初筛中 → 需补充 / 通过 / 拒绝）
-- 邮件投递保留为兜底
+## 后续
 
-**为什么可追踪投递是 v0.1 而非 v0.2**：没有结构化投递数据，投递-筛选-结果标注链断在入口，AI 初筛校准集无法持续积累——它是"历史数据复用"持续运转的管道。
-
-## v0.2：多租户化
-
-- 品牌配置 API 化：logo、主题色、slogan、公司简介来自租户配置（样板租户 = 量潮现有内容）
-- 域名路由：`recurit.quanttide.com`（样板）与 `{tenant}.jobs.quanttide.com` 同代码分流（复用 `*.quanttide.com` 通配符证书）
-- 招聘数据公开：投递统计、岗位分布（对候选人透明的数据公开）
-
-## v0.3：商业化前台
-
-- 信用摘要披露：投递表单的"披露量潮信用摘要"授权开关 + 授权后展示最小化摘要
-- 课堂导流入口：一屏之内、以"机会"姿态出现，跳转 qtclass
-- 已内推状态：投递状态查询增加推荐去向展示
+- 岗位数据接 Provider 只读 API `GET /positions`（Provider v0.1.0-beta.1 已提供；站点改为读接口后，岗位维护不再发版）
+- 线上投递与投递状态查询：设计规划见 `doc/screens/`（已暂缓）
+- 多租户前台与信用披露：随商业模式一并暂缓，多租户后端路线不再作数
 
 ## 技术约定
 
-- React + Vite；页面渲染全部依赖 API，无本地业务状态（为多租户化准备）
-- 租户上下文：域名 → `X-Tenant-ID` 请求头
-- 数据模型与 Provider API schema 同源（position、application、tenant_config、credit_summary）
+- React + Vite；页面渲染依赖仓内数据文件
+- 考核与报名文字以本仓源码为正本，lite/studio 载荷同步自此

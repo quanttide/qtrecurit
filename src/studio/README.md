@@ -10,7 +10,7 @@ v0.2.0 上线（只读两页：考核标准、候选人空态）。原「候选�
 
 - **考核者视角**：只回答「我们要怎么考核」——考核标准、考核过程、考核判断的工作台
 - 边界：不碰人事其他职能，绩效归 qtcloud-human；不做多租户，只服务量潮自己
-- 接 Provider（Go）的 API，不自建数据层；当前 Provider 未上线，数据为静态载荷
+- 接 Provider（Go）的 API，不自建数据层；Provider 已上线（v0.1.0-beta.1，网关 `https://api.quanttide.com/qtrecurit`），Studio 尚未接入，当前数据为静态载荷
 
 ## 结构
 
@@ -50,5 +50,5 @@ flutter pub get && flutter analyze && flutter test && flutter build web --releas
 
 ## 待接
 
-- 候选人列表与档案详情：等 Provider 上线，写评估记录、审议结论
+- 候选人列表与档案详情：接已上线的 Provider（`/candidates`、`/me`、`/positions`）后，写评估记录与审议结论
 - 考核标准保持只读，文字正本在 site 考核页，不在此改写
