@@ -69,8 +69,3 @@ variable "api_base_url" {
   default     = "https://api.quanttide.com"
 }
 
-variable "query_token_ttl" {
-  description = "候选人查询凭证有效期（Go duration，注入 FC 环境变量 QTRECURIT_QUERY_TOKEN_TTL）"
-  type        = string
-  default     = "2160h"
-}

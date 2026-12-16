@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## [0.1.0-rc.1] - 2026-12-16
+
+### 新增
+
+- 申请 API：`POST /applications` 公开接收 Lite 申请表单（模式、基本信息、按模式校验的工作计划书，服务端生成 id/status/时间戳并忽略客户端伪造的服务端字段）；内部管理员接口 `GET /applications`（支持 mode/status 过滤）、`GET /applications/{id}`、`PUT /applications/{id}`（只更新审核状态与备注）、`DELETE /applications/{id}`
+- 申请契约 `Application` 与按模式使用的 `WorkPlan`；补申请创建/校验/过滤/审核/删除集成测试
+
+### 删除
+
+- 删除考核说明在线读取接口 `GET /assessments`、`GET /assessments/{id}`
+- 删除查询凭证体系与候选人自服务：`GET /me`、`PUT /me/position`、`POST /me/records`、`POST/DELETE /candidates/{id}/query-token`；候选人契约删除 `query_token*` 字段，配置移除 `QTRECURIT_QUERY_TOKEN_TTL`
+- 候选人详情 `GET /candidates/{id}` 改为管理员鉴权
+
+### 变更
+
+- 阶段晋级：beta.4 → rc.1，Lite 申请表单直接进入 Provider
+
 ## [0.1.0-beta.4] - 2026-12-16
 
 ### 新增

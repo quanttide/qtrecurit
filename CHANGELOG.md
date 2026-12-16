@@ -4,6 +4,8 @@
 
 ### Added
 
+- Provider 新增申请 API 并可直接接收 Lite 申请表单：`POST /applications` 公开提交，内部管理员接口 `GET/PUT/DELETE /applications` 与 `GET /applications/{id}`；删除考核说明读取与查询凭证/候选人自服务旧接口，候选人详情改管理员鉴权（provider v0.1.0-rc.1）
+- Lite 申请页改为考核模式选择纯表单工具，生成/复制/重置报名邮件；底部页签收拢为申请 / 我的，删除考核台与岗位页签（lite v0.2.0-alpha.1）
 - Lite 考核页签改为候选人考核系统：凭查询凭证接入，展示目标岗位、考核路径、证据覆盖与缺口、我的记录与下一步；补齐 `PUT /me/position`、`POST /me/records` 候选人自服务写接口并接入 Lite（选择/更换目标岗位、缺失证据提交记录）
 - Lite 新增「岗位」页签（底部最左）：从 Provider `GET /positions` 读取在招岗位并按雇主分组；Site 岗位正本（补 `id`）经 `scripts/sync-provider-data.mjs` 同步到 Provider 种子（含 `duty` / `salary` 广告面字段，保留 `assessment` / `evidence`）并上传 `oss://qtrecurit-provider/qtrecurit/positions.json`，网关补 `/qtrecurit/positions` 两条路由
 - 招聘官网考核页改为三级漏斗（标准模式 / 众包模式 / 课堂模式），新增众包模式并将教学实习改称课堂模式，删除学员一级；`src/lite` 考核台同步

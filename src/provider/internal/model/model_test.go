@@ -10,11 +10,10 @@ import (
 // 共用 Record 单元，均可被序列化为统一 JSON。
 func TestCandidateContract(t *testing.T) {
 	cand := Candidate{
-		ID:         "c1",
-		Name:       "张三",
-		QueryToken: "token-abc",
-		Level:      "实训生",
-		Track:      "T0-A",
+		ID:    "c1",
+		Name:  "张三",
+		Level: "实训生",
+		Track: "T0-A",
 		Records: []Record{
 			// 评估记录：筛选评估产出
 			{Type: "问卷分析", Title: "责任心问卷", Description: "结构化问卷分析结果", Date: "2026-08-01", Source: "CLI 采集", Status: "done"},
@@ -72,6 +71,52 @@ func TestCriteriaContract(t *testing.T) {
 		}
 		if len(data) == 0 {
 			t.Errorf("%s: empty json", name)
+		}
+	}
+}
+
+// TestApplicationContract 验证申请契约形状：按模式使用工作计划字段，空可选字段省略。
+func TestApplicationContract(t *testing.T) {
+	app := Application{
+		ID:             "app-1",
+		Status:         "submitted",
+		Mode:           "标准模式",
+		Name:           "张三",
+		Email:          "zhangsan@example.com",
+		InternshipType: "正式实习",
+		JobType:        "技术类",
+		WorkPlan: WorkPlan{
+			Directions: []string{"量潮数据"},
+			Task:       "完成客户付费任务",
+			Support:    "不需要，独立完成",
+		},
+		CreatedAt: "2026-12-16T00:00:00Z",
+		UpdatedAt: "2026-12-16T00:00:00Z",
+	}
+	data, err := json.Marshal(app)
+	if err != nil {
+		t.Fatalf("marshal application: %v", err)
+	}
+	var decoded map[string]any
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatalf("unmarshal application: %v", err)
+	}
+	if decoded["mode"] != "标准模式" || decoded["status"] != "submitted" {
+		t.Errorf("scalar fields mismatch: %v", decoded)
+	}
+	if _, ok := decoded["school"]; ok {
+		t.Errorf("empty school must be omitted")
+	}
+	plan, ok := decoded["work_plan"].(map[string]any)
+	if !ok {
+		t.Fatalf("work_plan must be an object, got %v", decoded["work_plan"])
+	}
+	if plan["task"] != "完成客户付费任务" {
+		t.Errorf("task mismatch: %v", plan["task"])
+	}
+	for _, key := range []string{"course", "customers", "channels", "expected_referrals", "plan", "output", "deadline"} {
+		if _, ok := plan[key]; ok {
+			t.Errorf("cross-mode field %s must be omitted, got %v", key, plan[key])
 		}
 	}
 }

@@ -11,17 +11,6 @@ type Candidate struct {
 	// Name 是候选人姓名，内部写入时必填。
 	Name string `json:"name"`
 
-	// QueryToken 是候选人查询凭证，创建时自动签发。
-	// 候选人凭此凭证查看自己的档案（GET /me，Authorization: Bearer <query_token>）。
-	// 对外返回候选人档案时不带回该字段（omitempty）。
-	QueryToken string `json:"query_token,omitempty"`
-
-	// QueryTokenIssuedAt / QueryTokenExpiresAt / QueryTokenRevokedAt 是查询凭证生命周期。
-	// 过期或撤销后凭证立即失效；空 ExpiresAt 表示旧数据未设过期时间（兼容）。
-	QueryTokenIssuedAt  string `json:"query_token_issued_at,omitempty"`
-	QueryTokenExpiresAt string `json:"query_token_expires_at,omitempty"`
-	QueryTokenRevokedAt string `json:"query_token_revoked_at,omitempty"`
-
 	// Level 是考核分层：实训生 / 实习生 / 长期共建者 / 短期打手。
 	Level string `json:"level"`
 
@@ -42,7 +31,7 @@ type Candidate struct {
 // Record 是评估与信任共用的记录单元（同构契约）。
 type Record struct {
 	// Type 是记录类型：评估（考核分层 / 问卷分析 / 政策匹配）或
-	// 信任（历史行为 / 背调 / 推荐信）；候选人自提交的证据按岗位要求的 record_types 命中。
+	// 信任（历史行为 / 背调 / 推荐信）。
 	Type string `json:"type"`
 
 	Title       string `json:"title"`

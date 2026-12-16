@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"strings"
-	"time"
 
 	"github.com/quanttide/qtrecurit-provider/internal/store"
 	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
@@ -18,11 +17,8 @@ type Config struct {
 	CORS   CORSConfig   `json:"cors"`
 
 	// APIBaseURL 是 API 网关基址，派生身份云：<base>/qtcloud-auth。
-	// 内部写入端点经 qtcloud-auth /userinfo 核对身份，不另立独立 Token。
+	// 内部端点经 qtcloud-auth /userinfo 核对身份，不另立独立 Token。
 	APIBaseURL string `json:"api_base_url"`
-
-	// QueryTokenTTL 是候选人查询凭证有效期，默认 90 天。
-	QueryTokenTTL time.Duration `json:"query_token_ttl"`
 }
 
 type ServerConfig struct {
@@ -48,9 +44,8 @@ func Load(path string) (*Config, error) {
 			Driver: "file",
 			Path:   "data",
 		},
-		Log:           LogConfig{Level: "info", Format: "text"},
-		APIBaseURL:    "https://api.quanttide.com",
-		QueryTokenTTL: 90 * 24 * time.Hour,
+		Log:        LogConfig{Level: "info", Format: "text"},
+		APIBaseURL: "https://api.quanttide.com",
 	}
 
 	if path != "" {
@@ -86,13 +81,6 @@ func Load(path string) (*Config, error) {
 	}
 	if v := os.Getenv("QTRECURIT_CORS_ORIGINS"); v != "" {
 		cfg.CORS.Origins = splitOrigins(v)
-	}
-	if v := os.Getenv("QTRECURIT_QUERY_TOKEN_TTL"); v != "" {
-		ttl, err := time.ParseDuration(v)
-		if err != nil || ttl <= 0 {
-			return nil, fmt.Errorf("invalid QTRECURIT_QUERY_TOKEN_TTL: %q", v)
-		}
-		cfg.QueryTokenTTL = ttl
 	}
 
 	return cfg, nil

@@ -9,8 +9,8 @@ import (
 	"github.com/quanttide/qtrecurit-provider/internal/store"
 )
 
-// 考评准则只读 API：政策、筛选标准、考核说明——无需登录即可读，
-// 是「考评方式透明公开」的基础。三个资源平级，各自独立。
+// 考评准则只读 API：政策与筛选标准——无需登录即可读，
+// 是「考评方式透明公开」的基础。两个资源平级，各自独立。
 
 // PolicyHandler 提供政策只读 API。
 type PolicyHandler struct {
@@ -48,25 +48,6 @@ func (h *CriterionHandler) ListCriteria(w http.ResponseWriter, r *http.Request) 
 func (h *CriterionHandler) GetCriterion(w http.ResponseWriter, r *http.Request) {
 	var criterion model.Criterion
 	get(w, r, h.store, "criteria", &criterion)
-}
-
-// AssessmentHandler 提供考核说明只读 API（小节形状与 Lite 契约同源）。
-type AssessmentHandler struct {
-	store store.Store
-}
-
-func NewAssessmentHandler(st store.Store) *AssessmentHandler {
-	return &AssessmentHandler{store: st}
-}
-
-func (h *AssessmentHandler) ListAssessments(w http.ResponseWriter, r *http.Request) {
-	var assessments []model.Section
-	list(w, h.store, "assessments", &assessments)
-}
-
-func (h *AssessmentHandler) GetAssessment(w http.ResponseWriter, r *http.Request) {
-	var assessment model.Section
-	get(w, r, h.store, "assessments", &assessment)
 }
 
 func list(w http.ResponseWriter, st store.Store, collection string, target any) {
