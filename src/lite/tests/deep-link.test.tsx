@@ -29,7 +29,8 @@ describe('深链与错链', () => {
 
   it('直接打开我的页签页：页签在、没有返回键', () => {
     const u = openApp('/mine')
-    u.see('我的档案待接入')
+    u.see('尚未接入')
+    u.see('查询凭证')
     expect(u.tabs()).toEqual(['考核', '我的'])
     expect(u.hasBack()).toBe(false)
   })

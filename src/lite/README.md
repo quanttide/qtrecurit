@@ -21,9 +21,10 @@ data/assessment/          # 考核内容库（一文件一个小节，文字源�
 public/logo200.png        # 站标，与 site 同一份（cmp 字节一致）
 src/
 ├── models/assessment.ts  # 考核契约（Section / Block / Item / Tier）与按名取小节
-├── pages/                # 页签两页：Home（三级漏斗 + 入口 + 心态/支持资源/预期）/ Mine
-│                         # 压入四页：Process / Scoring / Teaching / Materials，隐藏页签
-├── components/           # AppBar / TabBar / SectionView（按块渲染小节）
+├── models/display.ts     # 展示层数据：流程产出、课堂关键、甲乙方示意、示意案例、档案状态卡
+├── pages/                # 页签两页：Home（核心示意 + 漏斗 + 入口 + 心态/支持资源/预期）/ Mine（状态卡）
+│                         # 压入四页：Process（流程节点）/ Scoring（维度卡 + 01–04 结构）/ Teaching（参与路径）/ Materials（要求 + 示意），隐藏页签
+├── components/           # AppBar / TabBar / SectionView（按块渲染小节）；流程/评分/路径/示意在页面内组织
 └── routes.ts             # 路由路径与页签的唯一来源
 tests/                    # 集成测试：按候选人动线驱动整个 App（见 tests/README.md）
 ├── support/user.tsx       # 基础层：挂载 App，只暴露用户看得见、点得到的动作
@@ -36,6 +37,8 @@ tests/                    # 集成测试：按候选人动线驱动整个 App（
 契约静态先行：页面只认 `models/assessment.ts` 的 `Section` 形状，数据源当前为仓内静态载荷；Provider 接通后换数据源（考核说明 `GET /api/v1/assessments`、候选人档案 `GET /api/v1/candidates/{id}`），页面不动。v0 不接服务端，`data/` 之外没有请求。
 
 文字只换载体、不改写：正本是 `src/site/src/pages/Assessment.tsx` 与 `Application.tsx`，`src/models/assessment.test.ts` 逐句比对，site 改了这里必须同步。联盟档案 `data/profile/qtrecurit/assessment.md` 是旧口径（缺三级漏斗、评分规则、教学实习三节），不作正本。
+
+呈现改组不改规则：六页从告知改展示（漏斗图、流程节点、01–04 评分结构、参与路径、示意案例），展示层数据在 `src/models/display.ts`——步骤与环节名称锚定正本（`display.test` 兜底），示意案例为本层新增文案，不进 `data/assessment`（那里保持逐句镜像）。
 
 ## 待接
 

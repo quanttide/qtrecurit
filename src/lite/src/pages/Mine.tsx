@@ -1,11 +1,16 @@
-// 我的（页签根页）：候选人自己的评估与信任记录。Provider 接通后凭查询凭证开放，
-// 当前只留空态，不放假数据
+import { MINE_STATUS } from '../models/display'
+
+// 我的（页签根页）：档案服务的状态卡——状态、服务名、接入后可看什么、凭证怎么用。
+// Provider 接通后在此凭查询凭证呈现评估记录与信任记录，此前不放假数据
 function Mine() {
+  const status = MINE_STATUS
+
   return (
     <div className="mineCard">
-      <p className="mineHint">
-        我的档案待接入——接通后凭查询凭证查看自己的评估记录与信任记录。
-      </p>
+      <p className="mineState">{status.state}</p>
+      <p className="mineService">{status.service}</p>
+      <p className="mineRow">接入后可查看：{status.afterAccess.join('、')}</p>
+      <p className="mineRow">查询方式：{status.queryBy}</p>
     </div>
   )
 }

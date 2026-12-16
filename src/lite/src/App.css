@@ -166,22 +166,61 @@
   border-color: var(--accent-border);
 }
 
-/* ===== 三级漏斗 ===== */
+/* ===== 核心命题示意（考核台页首） ===== */
+
+.coreSketch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 28px;
+}
+
+.sketchBox {
+  border: 1.5px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--text-h);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sketchEdge {
+  font-size: 12px;
+  color: var(--text);
+  max-width: 200px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ===== 三级漏斗：纵向收窄，层级间标注淘汰流向 ===== */
 
 .tierFlow {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr auto 1fr;
-  gap: 10px;
-  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin: 16px 0 8px;
 }
 
 .tierStep {
+  width: 100%;
+  box-sizing: border-box;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 16px;
   box-shadow: var(--shadow);
+}
+
+/* 漏斗收窄：第 1/3/5 个 div 依次是三张卡片（中间是“不过 ↓”流向标注） */
+.tierStep:nth-of-type(3) {
+  width: 84%;
+}
+
+.tierStep:nth-of-type(5) {
+  width: 68%;
 }
 
 .section .tierStep h4 {
@@ -209,12 +248,327 @@
   align-self: center;
   font-size: 12px;
   font-weight: 600;
-  color: var(--text);
+  color: var(--accent);
   text-align: center;
   white-space: nowrap;
+  padding: 6px 0;
 }
 
-/* ===== 我的（骨架） ===== */
+/* ===== 流程节点与参与路径共用的步骤头 ===== */
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.stepNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.stepName {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.stepDetail {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  margin: 0 0 8px;
+}
+
+/* ===== 考核过程：流程节点 ===== */
+
+.flowList {
+  list-style: none;
+  margin: 16px 0 8px;
+  padding: 0;
+}
+
+.flowNode {
+  position: relative;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow);
+}
+
+.flowNode:last-child {
+  margin-bottom: 8px;
+}
+
+/* 节点之间的流转箭头 */
+.flowNode:not(:last-child)::after {
+  content: '↓';
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stepResult {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: inline-block;
+}
+
+/* ===== 评估标准：观察维度卡 + 结果去向 ===== */
+
+.dimGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+
+.dimCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+
+.dimCard h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0 0 4px;
+}
+
+.dimCard p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text);
+  margin: 0;
+}
+
+.outcomeBlock {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.outcomeLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0 0 4px;
+}
+
+.outcomeBlock p:not(.outcomeLabel) {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  margin: 0;
+}
+
+/* ===== 评分规则：01–04 结构图 ===== */
+
+.scoreList {
+  list-style: none;
+  margin: 16px 0 8px;
+  padding: 0;
+}
+
+.scoreRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+
+.scoreRow.gate {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+.scoreNum {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  min-width: 30px;
+}
+
+.scoreBody {
+  flex: 1;
+}
+
+.scoreName {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-h);
+  margin: 0 0 4px;
+}
+
+.scoreDetail {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text);
+  margin: 0;
+}
+
+.scoreTag {
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+  align-self: center;
+}
+
+.scoreTag.tiered {
+  background: var(--code-bg);
+  color: var(--text);
+}
+
+.scoreTag.gateTag {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* ===== 课堂模式：参与路径 ===== */
+
+.pathList {
+  list-style: none;
+  margin: 16px 0 8px;
+  padding: 0;
+}
+
+.pathStep {
+  position: relative;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow);
+}
+
+.pathStep:last-child {
+  margin-bottom: 8px;
+}
+
+.pathStep:not(:last-child)::after {
+  content: '↓';
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pathCallout {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-h);
+  background: var(--accent-bg);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+/* ===== 投递材料：示意案例 ===== */
+
+.exampleNote {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--social-bg);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 0 0 12px;
+}
+
+.exampleCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.exampleTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0 0 8px;
+}
+
+.exampleItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.exampleItem:last-child {
+  margin-bottom: 0;
+}
+
+.exampleTag {
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 2px 8px;
+  white-space: nowrap;
+  background: var(--code-bg);
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.exampleTag.bad {
+  background: var(--social-bg);
+  color: var(--text);
+}
+
+.exampleTag.good {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.exampleText {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  margin: 0;
+}
+
+/* ===== 我的（档案服务状态卡） ===== */
 
 .mineCard {
   background: var(--card-bg);
@@ -224,11 +578,26 @@
   box-shadow: var(--shadow);
 }
 
-.mineHint {
+.mineState {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-h);
+  margin: 0 0 2px;
+}
+
+.mineService {
+  font-size: 14px;
+  color: var(--text);
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mineRow {
   font-size: 14px;
   line-height: 1.8;
   color: var(--text);
-  margin: 0;
+  margin: 0 0 6px;
 }
 
 /* ===== 响应式 ===== */
@@ -238,11 +607,12 @@
     padding: 24px 16px 40px;
   }
 
-  .tierFlow {
+  .dimGrid {
     grid-template-columns: 1fr;
   }
 
-  .tierLink {
-    padding: 4px 0;
+  .tierStep:nth-of-type(3),
+  .tierStep:nth-of-type(5) {
+    width: 100%;
   }
 }

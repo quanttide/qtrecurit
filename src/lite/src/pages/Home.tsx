@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import SectionView from '../components/SectionView'
 import { section, sectionsOf } from '../models/assessment'
+import { CORE_SKETCH } from '../models/display'
 import { ROUTE_PATHS } from '../routes'
 
 // 考核台入口：标签取自各页小节标题原文，只换载体不改写
@@ -12,7 +13,8 @@ const ENTRIES = [
   { to: ROUTE_PATHS.materials, label: '求职信要求' },
 ]
 
-// 考核台（页签根页）：三级漏斗在前，接着是通往各页的入口，再往下是心态、支持资源与预期
+// 考核台（页签根页）：核心命题 + 甲乙方示意在前，接着三级漏斗与入口行，再往下是心态、支持资源与预期。
+// 示意与漏斗都是纯展示，不增加交互
 function Home() {
   const overview = section('overview')
   const tiers = section('tiers')
@@ -21,6 +23,11 @@ function Home() {
   return (
     <>
       {overview && <SectionView section={overview} />}
+      <div className="coreSketch">
+        <span className="sketchBox">{CORE_SKETCH.you}</span>
+        <span className="sketchEdge">{CORE_SKETCH.edge}</span>
+        <span className="sketchBox">{CORE_SKETCH.qt}</span>
+      </div>
       {tiers && <SectionView section={tiers} />}
       <nav className="entryRow" aria-label="考核内容">
         {ENTRIES.map((entry) => (

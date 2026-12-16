@@ -19,7 +19,7 @@ describe('页面渲染冒烟', () => {
     { path: '/teaching', text: /复现课程示例不计/ },
     { path: '/materials', text: '简历要求' },
     { path: '/materials', text: '求职信要求' },
-    { path: '/mine', text: /待接入/ },
+    { path: '/mine', text: /尚未接入/ },
   ]
 
   for (const { path, text } of routes) {

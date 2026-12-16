@@ -16,13 +16,15 @@ describe('候选人动线', () => {
     expect(u.hasBack()).toBe(false)
     expect(u.headings().length).toBe(5)
 
-    // 从漏斗进考核过程：五步到手，页签让位给返回
+    // 从漏斗进考核过程：五步到手，页签让位给返回；每步有产出标注
     await u.click('具体的考核过程 →')
     expect(u.url()).toBe('/process')
     u.seeHeading('具体的考核过程')
     u.see('了解动态')
     u.see('甲方评估')
     u.see('考核最长不超过一个月')
+    u.see('结果：明确可选方向')
+    u.see('结果：得到评估结果')
     expect(u.tabs()).toEqual([])
     expect(u.hasBack()).toBe(true)
 
@@ -31,17 +33,21 @@ describe('候选人动线', () => {
     expect(u.url()).toBe('/')
     expect(u.tabs()).toEqual(['考核', '我的'])
 
-    // 从考核台进评估标准与结果：评分不单独成页签，是考核流程的压入页
+    // 从考核台进评估标准与结果：评分不单独成页签，是考核流程的压入页；
+    // 维度卡与 01–04 结构图分开展示，第四项是闸门
     await u.click('评估标准与结果 →')
     expect(u.url()).toBe('/scoring')
     u.seeHeading('评估标准与结果')
     u.seeHeading('评分规则')
     u.see('同伴评价')
+    u.see('结果去向')
+    u.see('分档评分')
+    u.see('必须通过')
     u.see('未获一致通过的，考核不通过')
     expect(u.tabs()).toEqual([])
     expect(u.hasBack()).toBe(true)
 
-    // 回考核台，进投递材料：简历四条 + 求职信三条 + 公众号链接
+    // 回考核台，进投递材料：简历四条 + 求职信三条 + 公众号链接 + 示意案例
     await u.clickBack()
     await u.click('简历要求 →')
     expect(u.url()).toBe('/materials')
@@ -49,14 +55,19 @@ describe('候选人动线', () => {
     u.seeHeading('求职信要求')
     u.see('使用与本人对应的字母邮箱')
     u.see('腾讯系协作软件使用经验')
+    u.see('以下示意仅示范写法')
+    u.see('反例')
+    u.see('正例')
     expect(u.href('大学生如何制作求职和升学简历？')).toContain('mp.weixin.qq.com')
     expect(u.headings().length).toBe(2)
 
-    // 我的：档案还没接，只有一句空态，不放假数据
+    // 我的：档案服务状态卡，不放假数据
     await u.clickBack()
     await u.click('我的')
     expect(u.url()).toBe('/mine')
-    u.see('我的档案待接入')
+    u.see('尚未接入')
+    u.see('接入后可查看：评估记录、信任记录')
+    u.see('查询方式：查询凭证')
     expect(u.headings()).toEqual([])
   })
 })
