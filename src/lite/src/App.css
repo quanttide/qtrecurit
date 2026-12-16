@@ -673,6 +673,309 @@
   padding: 2px 8px;
 }
 
+/* ===== 考核系统（数据来自 Provider /me 与 /positions/{id}） ===== */
+
+.assessmentPage h2 {
+  display: block;
+}
+
+.accessCard,
+.assessCard,
+.assessBlock {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.accessTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-h);
+  margin-bottom: 12px !important;
+}
+
+.accessLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.accessInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 14px;
+}
+
+.accessInput:focus {
+  outline: 2px solid var(--accent-border);
+  outline-offset: 1px;
+}
+
+.assessButton {
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.assessLinkButton {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.assessCard {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.assessName {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-h);
+  margin-bottom: 2px !important;
+}
+
+.assessMeta,
+.assessNotice,
+.assessProgress {
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 0 !important;
+}
+
+.assessBlock .assessLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px !important;
+}
+
+.assessBlock > p {
+  margin-bottom: 6px;
+}
+
+.assessBlock > p:last-child {
+  margin-bottom: 0;
+}
+
+.assessPosition {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.assessLinks {
+  font-size: 13px;
+}
+
+.assessError,
+.assessFailTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #b42318;
+}
+
+.assessError {
+  margin-bottom: 10px !important;
+}
+
+.evidenceList,
+.recordList {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.evidenceItem {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: var(--bg);
+}
+
+.evidenceItem:last-child {
+  margin-bottom: 0;
+}
+
+.evidenceItem.missing {
+  border-style: dashed;
+}
+
+.evidenceItem.gate {
+  border-color: var(--accent-border);
+}
+
+.evidenceHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+.evidenceState {
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.evidenceState.have {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.evidenceState.missing {
+  background: var(--code-bg);
+  color: var(--text);
+}
+
+.gateMark {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.section .evidenceDesc,
+.section .evidenceHits {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text);
+  margin: 6px 0 0;
+}
+
+.recordItem {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recordItem:last-child {
+  border-bottom: none;
+}
+
+.recordType {
+  font-weight: 600;
+  color: var(--text-h);
+  margin-right: 6px;
+}
+
+.recordTitle {
+  color: var(--text-h);
+}
+
+.recordMeta {
+  color: var(--text);
+}
+
+.nextStep {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+}
+
+.assessTargetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.positionPicker,
+.evidenceForm {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.formRow {
+  margin-bottom: 8px;
+}
+
+.formLabel {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.formInput {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 13px;
+}
+
+.formInput:focus {
+  outline: 2px solid var(--accent-border);
+  outline-offset: 1px;
+}
+
+.formActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.assessButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.evidenceAction {
+  margin-top: 8px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.nextStep p:last-child {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
 /* ===== 响应式 ===== */
 
 @media (max-width: 640px) {

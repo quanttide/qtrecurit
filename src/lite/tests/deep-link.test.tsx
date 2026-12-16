@@ -44,7 +44,7 @@ describe('深链与错链', () => {
 
   it('打错地址不白屏，落回考核台', () => {
     const u = openApp('/no-such-page')
-    u.seeHeading('以真实创业环境为中心的招聘考核机制')
+    u.seeHeading('我的考核')
     expect(u.url()).toBe('/')
     expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
   })

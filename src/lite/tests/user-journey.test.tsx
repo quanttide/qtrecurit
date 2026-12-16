@@ -1,68 +1,53 @@
 import { describe, it, expect } from 'vitest'
+import { waitFor } from '@testing-library/react'
 import { openApp } from './support/user'
+import { MOCK_ME_TOKEN } from './setup'
 
 // 用例层：按候选人真实的先后顺序走一遍。每步只断言屏幕上该出现什么、该消失什么，
 // 以及页签 / 返回这两个微信式外壳的接缝有没有接对——不看实现，只看用户看到的。
 
 describe('候选人动线', () => {
-  it('从三级漏斗一路走到我的档案', async () => {
+  it('从未接入接入考核台，按证据缺口看下一步，再看帮助页与我的', async () => {
     const u = openApp('/')
 
-    // 第一眼：这是什么、我在哪一级
-    u.seeHeading('以真实创业环境为中心的招聘考核机制')
-    u.seeHeading('三级漏斗')
-    u.see('上一级不过，淘汰到下一级')
+    // 未接入：先看到接入卡，不展示假档案
+    u.seeHeading('我的考核')
+    u.see('凭查询凭证接入考核系统')
     expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
     expect(u.hasBack()).toBe(false)
-    expect(u.headings().length).toBe(5)
 
-    // 从漏斗进考核过程：五步到手，页签让位给返回；每步有产出标注
-    await u.click('具体的考核过程 →')
+    // 输入查询凭证接入：看到目标岗位、考核路径、证据进度与缺口
+    await u.type('查询凭证', MOCK_ME_TOKEN)
+    await u.click('接入')
+    await waitFor(() => u.see('数据工程师'))
+
+    u.see('张三')
+    u.see('实训生 · T0-A')
+    u.see('标准模式 · 数据')
+    u.see('2 / 4')
+    u.see('闸门 1 / 1')
+    u.see('客户付费任务')
+    u.see('★ 闸门')
+    u.see('已具备')
+    u.see('缺失')
+    u.see('命中记录：实训项目交付')
+    u.see('补齐：客户好评')
+    u.see('问卷分析')
+    u.see('责任心问卷')
+    expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
+
+    // 考核路径里的相关说明通向帮助页：压入页藏页签、露返回
+    await u.click('考核过程')
     expect(u.url()).toBe('/process')
     u.seeHeading('具体的考核过程')
-    u.see('了解动态')
-    u.see('甲方评估')
-    u.see('考核最长不超过一个月')
-    u.see('结果：明确可选方向')
-    u.see('结果：得到评估结果')
     expect(u.tabs()).toEqual([])
     expect(u.hasBack()).toBe(true)
 
-    // 返回：回到考核台，页签回来
     await u.clickBack()
     expect(u.url()).toBe('/')
     expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
 
-    // 从考核台进评估标准与结果：评分不单独成页签，是考核流程的压入页；
-    // 维度卡与 01–04 结构图分开展示，第四项是闸门
-    await u.click('评估标准与结果 →')
-    expect(u.url()).toBe('/scoring')
-    u.seeHeading('评估标准与结果')
-    u.seeHeading('评分规则')
-    u.see('同伴评价')
-    u.see('结果去向')
-    u.see('分档评分')
-    u.see('必须通过')
-    u.see('未获一致通过的，考核不通过')
-    expect(u.tabs()).toEqual([])
-    expect(u.hasBack()).toBe(true)
-
-    // 回考核台，进投递材料：简历四条 + 求职信三条 + 公众号链接 + 示意案例
-    await u.clickBack()
-    await u.click('简历要求 →')
-    expect(u.url()).toBe('/materials')
-    u.seeHeading('简历要求')
-    u.seeHeading('求职信要求')
-    u.see('使用与本人对应的字母邮箱')
-    u.see('腾讯系协作软件使用经验')
-    u.see('以下示意仅示范写法')
-    u.see('反例')
-    u.see('正例')
-    expect(u.href('大学生如何制作求职和升学简历？')).toContain('mp.weixin.qq.com')
-    expect(u.headings().length).toBe(2)
-
-    // 我的：档案服务状态卡，不放假数据
-    await u.clickBack()
+    // 我的：档案服务状态卡
     await u.click('我的')
     expect(u.url()).toBe('/mine')
     u.see('尚未接入')
@@ -72,17 +57,16 @@ describe('候选人动线', () => {
   })
 })
 
-// 考核台的五个入口逐个点一遍：点得进、不是空页、回得来。
-// 评分不单独成页签——五个入口全部是压入页，按微信惯例藏页签、露返回
+// 考核说明四个入口逐个点一遍：点得进、不是空页、回得来。
+// 四个入口都是帮助压入页，按微信惯例藏页签、露返回
 const ENTRIES = [
   '具体的考核过程 →',
   '评估标准与结果 →',
   '课堂模式考核标准 →',
-  '简历要求 →',
-  '求职信要求 →',
+  '投递材料 →',
 ]
 
-describe('考核台入口', () => {
+describe('考核说明入口', () => {
   for (const label of ENTRIES) {
     it(`「${label}」点得进、有正文、回得来`, async () => {
       const u = openApp('/')

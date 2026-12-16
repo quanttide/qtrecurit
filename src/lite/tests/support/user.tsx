@@ -50,6 +50,10 @@ export interface User {
   seeHeading(name: Text): void
   // 屏幕上的二级标题，按出现顺序——页面是不是空页看它
   headings(): string[]
+  // 在带标签的输入框里填入文字（会先清空原值）
+  type(label: Text, value: string): Promise<void>
+  // 在带标签的下拉框里选择选项
+  select(label: Text, value: string): Promise<void>
   // 点链接或按钮（链接优先）
   click(name: Text): Promise<void>
   // 点顶栏返回
@@ -91,6 +95,15 @@ export function openApp(path: string): User {
       return screen
         .queryAllByRole('heading', { level: 2 })
         .map((el) => el.textContent?.trim() ?? '')
+    },
+    async type(label, value) {
+      const input = screen.getByLabelText(label)
+      await user.clear(input)
+      await user.type(input, value)
+    },
+    async select(label, value) {
+      const select = screen.getByLabelText(label)
+      await user.selectOptions(select, value)
     },
     async click(name) {
       await tap(user, findClickable(name))

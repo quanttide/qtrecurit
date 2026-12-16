@@ -7,6 +7,7 @@
 | 位置 | 边界 | 回答的问题 |
 |---|---|---|
 | `src/models/assessment.test.ts` | 契约与内容 | 数据对不对：文件名与 `name` 是否一致、结构计数、文字是否与 site 正本逐句相同 |
+| `src/models/evidence.test.ts` | 证据匹配 | 记录类型命中、闸门统计、记录复用 |
 | `src/App.test.tsx` | 冒烟 | 每条路由白不白屏、页签与压入页的显隐 |
 | **本目录 `tests/`** | **集成：一条完整动线** | 候选人按顺序点下去通不通：入口进得去、返回回得来、错链不白屏 |
 
@@ -14,9 +15,10 @@
 
 | 层 | 文件 | 职责 |
 |---|---|---|
-| 基础层 | `support/user.tsx` | 挂载整个 App，暴露 `openApp / see / click / clickBack / tabs / headings / href / url` |
-| 测试夹具 | `setup.ts` | 默认拦截网络：`/positions` 返回示例岗位，测试不连线上 Provider |
-| 用例层 | `user-journey.test.tsx` | 完整动线 + 考核台五个入口逐个点 |
+| 基础层 | `support/user.tsx` | 挂载整个 App，暴露 `openApp / see / click / type / clickBack / tabs / headings / href / url` |
+| 测试夹具 | `setup.ts` | 默认拦截网络：`/positions`、`/positions/{id}`、`/me` 返回示例数据，测试不连线上 Provider |
+| 用例层 | `user-journey.test.tsx` | 接入考核台、证据缺口下一步、帮助页入口与我的 |
+| 用例层 | `assessment.test.tsx` | 保存凭证自动接入、无效/过期、未定岗、岗位不可用、缺闸门、待明确、更换目标岗位、提交证据 |
 | 用例层 | `positions.test.tsx` | 岗位页签读取 Provider 列表、分组展示与失败态 |
 | 用例层 | `deep-link.test.tsx` | 深链直达、转发链接、打错地址 |
 
@@ -37,4 +39,4 @@
 npm test          # vitest run，含本目录
 ```
 
-依赖：`@testing-library/react` + `@testing-library/user-event`（jsdom 里模拟真实点击），不起浏览器、不起服务端；岗位页签请求 Provider `/positions`，测试由 `setup.ts` 用假响应拦截，真浏览器那层要另立。
+依赖：`@testing-library/react` + `@testing-library/user-event`（jsdom 里模拟真实点击），不起浏览器、不起服务端；考核台与岗位页签的 Provider 请求由 `setup.ts` 用假响应拦截，真浏览器那层见仓库根 `tests/` 的端到端测试。
