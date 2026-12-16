@@ -12,6 +12,7 @@ import (
 	"github.com/quanttide/qtrecurit-provider/internal/api"
 	"github.com/quanttide/qtrecurit-provider/internal/config"
 	"github.com/quanttide/qtrecurit-provider/internal/store"
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
 func main() {
@@ -33,30 +34,14 @@ func main() {
 	defer st.Close()
 	slog.Info("store initialized", "driver", cfg.Store.Driver, "path", cfg.Store.Path)
 
-	policyHandler := api.NewPolicyHandler(st)
-	criterionHandler := api.NewCriterionHandler(st)
-	assessmentHandler := api.NewAssessmentHandler(st)
-	candidateHandler := api.NewCandidateHandler(st)
+	auth := identity.New(cfg.AuthBase())
+	auth.HTTPClient = &http.Client{Timeout: 15 * time.Second}
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", api.Health)
-
-	// 考评准则只读 API（透明公开，无需登录）：政策 / 筛选标准 / 考核说明
-	mux.HandleFunc("GET /api/v1/policies", policyHandler.ListPolicies)
-	mux.HandleFunc("GET /api/v1/policies/{id}", policyHandler.GetPolicy)
-	mux.HandleFunc("GET /api/v1/criteria", criterionHandler.ListCriteria)
-	mux.HandleFunc("GET /api/v1/criteria/{id}", criterionHandler.GetCriterion)
-	mux.HandleFunc("GET /api/v1/assessments", assessmentHandler.ListAssessments)
-	mux.HandleFunc("GET /api/v1/assessments/{id}", assessmentHandler.GetAssessment)
-
-	// 候选人档案 API（内部写入 + 候选人凭查询凭证自查询）
-	mux.HandleFunc("GET /api/v1/candidates", candidateHandler.ListCandidates)
-	mux.HandleFunc("POST /api/v1/candidates", candidateHandler.CreateCandidate)
-	mux.HandleFunc("GET /api/v1/candidates/{id}", candidateHandler.GetCandidate)
-	mux.HandleFunc("PUT /api/v1/candidates/{id}", candidateHandler.UpdateCandidate)
-	mux.HandleFunc("DELETE /api/v1/candidates/{id}", candidateHandler.DeleteCandidate)
-
-	handler := loggingMiddleware(mux)
+	router := api.NewRouter(st, api.Options{
+		CORSOrigins: cfg.CORS.Origins,
+		Auth:        auth,
+	})
+	handler := loggingMiddleware(router)
 
 	srv := &http.Server{Addr: cfg.Server.Addr, Handler: handler}
 

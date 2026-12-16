@@ -12,8 +12,9 @@ type Candidate struct {
 	Name string `json:"name"`
 
 	// QueryToken 是候选人查询凭证，创建时自动签发。
-	// 候选人凭此凭证查看自己的档案（GET /api/v1/queries/{token}）。
-	QueryToken string `json:"query_token"`
+	// 候选人凭此凭证查看自己的档案（GET /me，Authorization: Bearer <query_token>）。
+	// 对外返回候选人档案时不带回该字段（omitempty）。
+	QueryToken string `json:"query_token,omitempty"`
 
 	// Level 是考核分层：实训生 / 实习生 / 长期共建者 / 短期打手。
 	Level string `json:"level"`

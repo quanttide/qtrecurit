@@ -2,6 +2,7 @@ package api
 
 import (
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"log/slog"
@@ -16,7 +17,8 @@ import (
 // CandidateHandler 提供候选人档案 API。
 //
 // 内部写入：CLI 采集结果通过 API 写入（评估记录 + 信任记录同构契约）。
-// 候选人查询：GET /api/v1/candidates/{id} 凭查询凭证（Authorization: Bearer）查看自己的档案。
+// 候选人查询：GET /me 或 GET /candidates/{id} 凭查询凭证（Authorization: Bearer）
+// 查看自己的档案；路径不带 id 时用 /me（凭证即身份，推荐 Lite 使用）。
 type CandidateHandler struct {
 	store store.Store
 }
@@ -101,11 +103,55 @@ func (h *CandidateHandler) GetCandidate(w http.ResponseWriter, r *http.Request) 
 	}
 	// 候选人凭查询凭证查看自己的档案；凭证无效一律 401。
 	token := bearerToken(r)
-	if token == "" || token != cand.QueryToken {
+	if token == "" || !tokenEqual(token, cand.QueryToken) {
 		WriteError(w, "UNAUTHORIZED", "invalid query token", http.StatusUnauthorized)
 		return
 	}
-	WriteJSON(w, cand, http.StatusOK)
+	WriteJSON(w, sanitizeCandidate(cand), http.StatusOK)
+}
+
+// GetMe 供候选人只凭查询凭证查看自己的档案（GET /me）。
+// 凭证即身份，无需知道候选人 id；无效或未命中一律 401。
+func (h *CandidateHandler) GetMe(w http.ResponseWriter, r *http.Request) {
+	token := bearerToken(r)
+	if token == "" {
+		WriteError(w, "UNAUTHORIZED", "invalid query token", http.StatusUnauthorized)
+		return
+	}
+
+	data, err := h.store.List("candidates")
+	if err != nil {
+		slog.Error("list candidates", "error", err)
+		WriteError(w, "INTERNAL_ERROR", "failed to list candidates", http.StatusInternalServerError)
+		return
+	}
+	var candidates []model.Candidate
+	if err := json.Unmarshal(data, &candidates); err != nil {
+		slog.Error("parse candidates", "error", err)
+		WriteError(w, "INTERNAL_ERROR", "failed to parse candidates", http.StatusInternalServerError)
+		return
+	}
+	for _, cand := range candidates {
+		if tokenEqual(token, cand.QueryToken) {
+			WriteJSON(w, sanitizeCandidate(cand), http.StatusOK)
+			return
+		}
+	}
+	WriteError(w, "UNAUTHORIZED", "invalid query token", http.StatusUnauthorized)
+}
+
+// sanitizeCandidate 去掉查询凭证，避免在候选人自查询响应里回显凭证。
+func sanitizeCandidate(cand model.Candidate) model.Candidate {
+	cand.QueryToken = ""
+	return cand
+}
+
+// tokenEqual 用常量时间比较查询凭证。
+func tokenEqual(a, b string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	return subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
 }
 
 func (h *CandidateHandler) UpdateCandidate(w http.ResponseWriter, r *http.Request) {

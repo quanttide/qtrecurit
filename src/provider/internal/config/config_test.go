@@ -12,6 +12,8 @@ func TestMain(m *testing.M) {
 	os.Unsetenv("QTRECURIT_STORE_PATH")
 	os.Unsetenv("QTRECURIT_LOG_LEVEL")
 	os.Unsetenv("QTRECURIT_LOG_FORMAT")
+	os.Unsetenv("QTRECURIT_API_BASE_URL")
+	os.Unsetenv("QTRECURIT_CORS_ORIGINS")
 	os.Exit(m.Run())
 }
 
@@ -88,12 +90,16 @@ func TestLoad_EnvOverrides(t *testing.T) {
 	os.Setenv("QTRECURIT_STORE_PATH", "/data/db")
 	os.Setenv("QTRECURIT_LOG_LEVEL", "warn")
 	os.Setenv("QTRECURIT_LOG_FORMAT", "json")
+	os.Setenv("QTRECURIT_API_BASE_URL", "https://api.example.com")
+	os.Setenv("QTRECURIT_CORS_ORIGINS", "https://lite.recurit.quanttide.com, https://studio.recurit.quanttide.com")
 	defer func() {
 		os.Unsetenv("QTRECURIT_ADDR")
 		os.Unsetenv("QTRECURIT_STORE_DRIVER")
 		os.Unsetenv("QTRECURIT_STORE_PATH")
 		os.Unsetenv("QTRECURIT_LOG_LEVEL")
 		os.Unsetenv("QTRECURIT_LOG_FORMAT")
+		os.Unsetenv("QTRECURIT_API_BASE_URL")
+		os.Unsetenv("QTRECURIT_CORS_ORIGINS")
 	}()
 
 	cfg, err := Load("")
@@ -111,5 +117,14 @@ func TestLoad_EnvOverrides(t *testing.T) {
 	}
 	if cfg.Log.Format != "json" {
 		t.Errorf("log format: got %q, want %q", cfg.Log.Format, "json")
+	}
+	if cfg.APIBaseURL != "https://api.example.com" {
+		t.Errorf("api base url: got %q, want %q", cfg.APIBaseURL, "https://api.example.com")
+	}
+	if got := cfg.AuthBase(); got != "https://api.example.com/qtcloud-auth" {
+		t.Errorf("auth base: got %q, want %q", got, "https://api.example.com/qtcloud-auth")
+	}
+	if len(cfg.CORS.Origins) != 2 || cfg.CORS.Origins[0] != "https://lite.recurit.quanttide.com" || cfg.CORS.Origins[1] != "https://studio.recurit.quanttide.com" {
+		t.Errorf("cors origins: got %v", cfg.CORS.Origins)
 	}
 }

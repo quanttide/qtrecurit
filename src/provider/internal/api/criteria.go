@@ -50,7 +50,7 @@ func (h *CriterionHandler) GetCriterion(w http.ResponseWriter, r *http.Request) 
 	get(w, r, h.store, "criteria", &criterion)
 }
 
-// AssessmentHandler 提供考核说明只读 API。
+// AssessmentHandler 提供考核说明只读 API（小节形状与 Lite 契约同源）。
 type AssessmentHandler struct {
 	store store.Store
 }
@@ -60,12 +60,12 @@ func NewAssessmentHandler(st store.Store) *AssessmentHandler {
 }
 
 func (h *AssessmentHandler) ListAssessments(w http.ResponseWriter, r *http.Request) {
-	var assessments []model.Assessment
+	var assessments []model.Section
 	list(w, h.store, "assessments", &assessments)
 }
 
 func (h *AssessmentHandler) GetAssessment(w http.ResponseWriter, r *http.Request) {
-	var assessment model.Assessment
+	var assessment model.Section
 	get(w, r, h.store, "assessments", &assessment)
 }
 

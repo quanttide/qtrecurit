@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [未发布]
+
+### 新增
+
+- 考核说明 `Section` 契约与 Lite 对齐（`Section / Block / Item / Tier`，块类型 p/list/tiers/link），`GET /assessments`、`GET /assessments/{id}` 直接喂给 Lite 页面；种子由 `scripts/sync-provider-data.mjs` 从 Lite 载荷生成
+- 候选人自查询新增 `GET /me`：只凭查询凭证（`Authorization: Bearer`）取自己的档案，响应不带回 `query_token`
+- 跨域中间件（`QTRECURIT_CORS_ORIGINS`）：支持 `OPTIONS` 预检与 `Authorization / Content-Type` 允许头；内部写入端点经 qtcloud-auth `/userinfo` 核对 `role=admin`（`QTRECURIT_API_BASE_URL` 派生 `<base>/qtcloud-auth`），不另立独立 Token
+- Terraform 注入 `cors_origins` / `api_base_url`，部署 workflow 不再需要独立管理 Token secret
+
+### 变更
+
+- 移除 `/api/v1` 路径前缀：`/policies`、`/criteria`、`/assessments`、`/candidates`、`/me`
+- 查询凭证比较改为常量时间；候选人自查询响应不回显 `query_token`
+
 ## [0.1.0-alpha.1] - 2026-12-14
 
 ### 新增

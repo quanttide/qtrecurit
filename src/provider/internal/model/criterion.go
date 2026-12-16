@@ -22,11 +22,3 @@ type Criterion struct {
 	Description string `json:"description"`
 	Status      string `json:"status"`
 }
-
-// Assessment 是考核说明：考核分层、序列轨道、问卷与 AI 分析说明。
-type Assessment struct {
-	ID      string `json:"id"`
-	Title   string `json:"title"`
-	Content string `json:"content"`
-	Status  string `json:"status"`
-}

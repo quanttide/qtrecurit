@@ -56,3 +56,15 @@ variable "oss_access_key_secret" {
   type        = string
   sensitive   = true
 }
+
+variable "cors_origins" {
+  description = "允许跨域读取 Provider 的浏览器来源（逗号分隔，注入 FC 环境变量 QTRECURIT_CORS_ORIGINS）"
+  type        = string
+  default     = "https://lite.recurit.quanttide.com"
+}
+
+variable "api_base_url" {
+  description = "API 网关基址（注入 FC 环境变量 QTRECURIT_API_BASE_URL）；内部写入端点经 <base>/qtcloud-auth 核对身份"
+  type        = string
+  default     = "https://api.quanttide.com"
+}

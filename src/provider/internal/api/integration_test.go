@@ -6,54 +6,66 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/quanttide/qtrecurit-provider/internal/store"
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
-func newTestServer(t *testing.T) *httptest.Server {
+func newTestServerWithOptions(t *testing.T, opts Options, files map[string]string) *httptest.Server {
 	t.Helper()
-	dir, err := os.MkdirTemp("", "api-test-*")
-	if err != nil {
-		t.Fatalf("create temp dir: %v", err)
+	dir := t.TempDir()
+	for name, content := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0644); err != nil {
+			t.Fatalf("write %s: %v", name, err)
+		}
 	}
 	st, err := store.New(store.Config{Driver: "file", Path: dir})
 	if err != nil {
 		t.Fatalf("create store: %v", err)
 	}
-	t.Cleanup(func() {
-		st.Close()
-		os.RemoveAll(dir)
-	})
+	t.Cleanup(func() { st.Close() })
 
-	policyHandler := NewPolicyHandler(st)
-	criterionHandler := NewCriterionHandler(st)
-	assessmentHandler := NewAssessmentHandler(st)
-	candidateHandler := NewCandidateHandler(st)
-
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", Health)
-
-	mux.HandleFunc("GET /api/v1/policies", policyHandler.ListPolicies)
-	mux.HandleFunc("GET /api/v1/policies/{id}", policyHandler.GetPolicy)
-	mux.HandleFunc("GET /api/v1/criteria", criterionHandler.ListCriteria)
-	mux.HandleFunc("GET /api/v1/criteria/{id}", criterionHandler.GetCriterion)
-	mux.HandleFunc("GET /api/v1/assessments", assessmentHandler.ListAssessments)
-	mux.HandleFunc("GET /api/v1/assessments/{id}", assessmentHandler.GetAssessment)
-
-	mux.HandleFunc("GET /api/v1/candidates", candidateHandler.ListCandidates)
-	mux.HandleFunc("POST /api/v1/candidates", candidateHandler.CreateCandidate)
-	mux.HandleFunc("GET /api/v1/candidates/{id}", candidateHandler.GetCandidate)
-	mux.HandleFunc("PUT /api/v1/candidates/{id}", candidateHandler.UpdateCandidate)
-	mux.HandleFunc("DELETE /api/v1/candidates/{id}", candidateHandler.DeleteCandidate)
-
-	srv := httptest.NewServer(mux)
+	srv := httptest.NewServer(NewRouter(st, opts))
 	t.Cleanup(srv.Close)
 	return srv
 }
 
+// newFakeAuth 起一个假身份云：admin-token 是管理员，user-token 是普通账号，其余 401。
+func newFakeAuth(t *testing.T) *identity.Client {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/userinfo" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		switch r.Header.Get("Authorization") {
+		case "Bearer admin-token":
+			_, _ = w.Write([]byte(`{"sub":"admin-1","username":"admin","role":"admin"}`))
+		case "Bearer user-token":
+			_, _ = w.Write([]byte(`{"sub":"user-1","username":"user","role":""}`))
+		default:
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"error":"invalid_token"}`))
+		}
+	}))
+	t.Cleanup(srv.Close)
+	return identity.New(srv.URL)
+}
+
+func newTestServer(t *testing.T) *httptest.Server {
+	t.Helper()
+	return newTestServerWithOptions(t, Options{Auth: newFakeAuth(t)}, nil)
+}
+
 func doJSON(t *testing.T, method, url, body string) (*http.Response, map[string]any) {
+	t.Helper()
+	return doJSONHeader(t, method, url, "", "", body)
+}
+
+func doJSONHeader(t *testing.T, method, url, header, value, body string) (*http.Response, map[string]any) {
 	t.Helper()
 	req, err := http.NewRequest(method, url, strings.NewReader(body))
 	if err != nil {
@@ -61,6 +73,9 @@ func doJSON(t *testing.T, method, url, body string) (*http.Response, map[string]
 	}
 	if body != "" {
 		req.Header.Set("Content-Type", "application/json")
+	}
+	if header != "" {
+		req.Header.Set(header, value)
 	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
@@ -78,27 +93,12 @@ func doJSON(t *testing.T, method, url, body string) (*http.Response, map[string]
 
 func doJSONAuth(t *testing.T, method, url, token, body string) (*http.Response, map[string]any) {
 	t.Helper()
-	req, err := http.NewRequest(method, url, strings.NewReader(body))
-	if err != nil {
-		t.Fatalf("new request: %v", err)
-	}
-	if body != "" {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	if token != "" {
-		req.Header.Set("Authorization", "Bearer "+token)
-	}
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatalf("do request: %v", err)
-	}
-	t.Cleanup(func() { resp.Body.Close() })
+	return doJSONHeader(t, method, url, "Authorization", "Bearer "+token, body)
+}
 
-	var v map[string]any
-	if err := json.NewDecoder(resp.Body).Decode(&v); err != nil {
-		v = nil
-	}
-	return resp, v
+func doJSONAdmin(t *testing.T, method, url, body string) (*http.Response, map[string]any) {
+	t.Helper()
+	return doJSONAuth(t, method, url, "admin-token", body)
 }
 
 func TestHealth(t *testing.T) {
@@ -117,9 +117,9 @@ func TestHealth(t *testing.T) {
 func TestCriteria_EmptyLists(t *testing.T) {
 	srv := newTestServer(t)
 	for _, path := range []string{
-		"/api/v1/policies",
-		"/api/v1/criteria",
-		"/api/v1/assessments",
+		"/policies",
+		"/criteria",
+		"/assessments",
 	} {
 		resp, err := http.Get(srv.URL + path)
 		if err != nil {
@@ -138,7 +138,7 @@ func TestCriteria_EmptyLists(t *testing.T) {
 
 func TestCriteria_NotFound(t *testing.T) {
 	srv := newTestServer(t)
-	resp, v := doJSON(t, "GET", srv.URL+"/api/v1/policies/none", "")
+	resp, v := doJSON(t, "GET", srv.URL+"/policies/none", "")
 	if resp.StatusCode != http.StatusNotFound {
 		t.Errorf("status: got %d, want 404", resp.StatusCode)
 	}
@@ -149,9 +149,72 @@ func TestCriteria_NotFound(t *testing.T) {
 
 func TestCriteria_WriteNotAllowed(t *testing.T) {
 	srv := newTestServer(t)
-	resp, _ := doJSON(t, "POST", srv.URL+"/api/v1/policies", `{"title":"x"}`)
+	resp, _ := doJSON(t, "POST", srv.URL+"/policies", `{"title":"x"}`)
 	if resp.StatusCode != http.StatusMethodNotAllowed {
 		t.Errorf("status: got %d, want 405", resp.StatusCode)
+	}
+}
+
+func TestAssessments_SectionContract(t *testing.T) {
+	seed := `{"records":{
+		"tiers":{"name":"tiers","title":"三级漏斗","blocks":[
+			{"kind":"p","text":"上一级不过，淘汰到下一级。"},
+			{"kind":"tiers","tiers":[{"name":"标准模式","owner":"量潮科技","description":"完成客户付费任务"}]}
+		]},
+		"resume":{"name":"resume","title":"简历要求","blocks":[
+			{"kind":"list","ordered":false,"items":[{"name":"邮箱","detail":"使用与本人对应的字母邮箱"}]}
+		]}
+	}}`
+	srv := newTestServerWithOptions(t, Options{}, map[string]string{"assessments.json": seed})
+
+	resp, err := http.Get(srv.URL + "/assessments")
+	if err != nil {
+		t.Fatalf("get assessments: %v", err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status: got %d, want 200", resp.StatusCode)
+	}
+	var sections []map[string]any
+	if err := json.Unmarshal(body, &sections); err != nil {
+		t.Fatalf("parse assessments: %v (%s)", err, body)
+	}
+	if len(sections) != 2 {
+		t.Fatalf("got %d sections, want 2", len(sections))
+	}
+	for _, section := range sections {
+		if section["name"] != "tiers" && section["name"] != "resume" {
+			t.Errorf("unexpected section: %v", section["name"])
+		}
+		if _, ok := section["blocks"].([]any); !ok {
+			t.Errorf("section %v blocks is not an array", section["name"])
+		}
+	}
+
+	resp, v := doJSON(t, "GET", srv.URL+"/assessments/tiers", "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("get section status: got %d, want 200", resp.StatusCode)
+	}
+	if v["title"] != "三级漏斗" {
+		t.Errorf("title = %v, want 三级漏斗", v["title"])
+	}
+	blocks, _ := v["blocks"].([]any)
+	if len(blocks) != 2 || blocks[1].(map[string]any)["kind"] != "tiers" {
+		t.Errorf("blocks mismatch: %v", blocks)
+	}
+
+	resp, v = doJSON(t, "GET", srv.URL+"/assessments/resume", "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("get resume status: got %d, want 200", resp.StatusCode)
+	}
+	blocks, _ = v["blocks"].([]any)
+	if len(blocks) != 1 {
+		t.Fatalf("resume blocks: got %d, want 1", len(blocks))
+	}
+	list := blocks[0].(map[string]any)
+	if ordered, ok := list["ordered"]; !ok || ordered != false {
+		t.Errorf("ordered:false must survive round-trip, got %v (present=%v)", ordered, ok)
 	}
 }
 
@@ -161,7 +224,7 @@ func TestCandidate_CreateAndQuery(t *testing.T) {
 	srv := newTestServer(t)
 
 	// 内部写入：评估记录 + 信任记录（同构契约）
-	resp, v := doJSON(t, "POST", srv.URL+"/api/v1/candidates", `{
+	resp, v := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{
 		"name": "张三",
 		"level": "实训生",
 		"track": "T0-A",
@@ -186,30 +249,64 @@ func TestCandidate_CreateAndQuery(t *testing.T) {
 	}
 
 	// 候选人凭查询凭证查看自己的档案
-	resp, v = doJSONAuth(t, "GET", srv.URL+"/api/v1/candidates/"+id, token, "")
+	resp, v = doJSONAuth(t, "GET", srv.URL+"/candidates/"+id, token, "")
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("query status: got %d, want 200", resp.StatusCode)
 	}
 	if v["id"] != id || v["name"] != "张三" {
 		t.Errorf("query result mismatch: %v", v)
 	}
+	if _, ok := v["query_token"]; ok {
+		t.Errorf("self-query response must not echo query_token: %v", v)
+	}
 
 	// 错误凭证 → 401
-	resp, _ = doJSONAuth(t, "GET", srv.URL+"/api/v1/candidates/"+id, "wrong-token", "")
+	resp, _ = doJSONAuth(t, "GET", srv.URL+"/candidates/"+id, "wrong-token", "")
 	if resp.StatusCode != http.StatusUnauthorized {
 		t.Errorf("wrong token status: got %d, want 401", resp.StatusCode)
 	}
 
 	// 无凭证 → 401
-	resp, _ = doJSON(t, "GET", srv.URL+"/api/v1/candidates/"+id, "")
+	resp, _ = doJSON(t, "GET", srv.URL+"/candidates/"+id, "")
 	if resp.StatusCode != http.StatusUnauthorized {
 		t.Errorf("no token status: got %d, want 401", resp.StatusCode)
 	}
 }
 
+func TestCandidate_Me(t *testing.T) {
+	srv := newTestServer(t)
+
+	resp, v := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"王五","records":[{"type":"评估","title":"分层","description":"实训生"}]}`)
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("create status: got %d, want 201", resp.StatusCode)
+	}
+	token, _ := v["query_token"].(string)
+
+	resp, v = doJSONAuth(t, "GET", srv.URL+"/me", token, "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("me status: got %d, want 200, body %v", resp.StatusCode, v)
+	}
+	if v["name"] != "王五" {
+		t.Errorf("me name = %v, want 王五", v["name"])
+	}
+	if _, ok := v["query_token"]; ok {
+		t.Errorf("/me response must not echo query_token: %v", v)
+	}
+
+	// 错误凭证 / 缺失凭证 → 401
+	resp, _ = doJSONAuth(t, "GET", srv.URL+"/me", "wrong-token", "")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("wrong token status: got %d, want 401", resp.StatusCode)
+	}
+	resp, _ = doJSON(t, "GET", srv.URL+"/me", "")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("missing token status: got %d, want 401", resp.StatusCode)
+	}
+}
+
 func TestCandidate_Validation(t *testing.T) {
 	srv := newTestServer(t)
-	resp, v := doJSON(t, "POST", srv.URL+"/api/v1/candidates", `{"level":"实训生"}`)
+	resp, v := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"level":"实训生"}`)
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Fatalf("status: got %d, want 400", resp.StatusCode)
 	}
@@ -222,14 +319,14 @@ func TestCandidate_Validation(t *testing.T) {
 func TestCandidate_UpdateDelete(t *testing.T) {
 	srv := newTestServer(t)
 
-	resp, v := doJSON(t, "POST", srv.URL+"/api/v1/candidates", `{"name":"李四"}`)
+	resp, v := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"李四"}`)
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("create status: %d", resp.StatusCode)
 	}
 	id, _ := v["id"].(string)
 
 	// 更新：追加信任记录（推荐信）
-	resp, v = doJSON(t, "PUT", srv.URL+"/api/v1/candidates/"+id, `{
+	resp, v = doJSONAdmin(t, "PUT", srv.URL+"/candidates/"+id, `{
 		"id": "`+id+`",
 		"name": "李四",
 		"query_token": "`+v["query_token"].(string)+`",
@@ -244,21 +341,119 @@ func TestCandidate_UpdateDelete(t *testing.T) {
 	}
 
 	// 删除
-	resp, _ = doJSON(t, "DELETE", srv.URL+"/api/v1/candidates/"+id, "")
+	resp, _ = doJSONAdmin(t, "DELETE", srv.URL+"/candidates/"+id, "")
 	if resp.StatusCode != http.StatusNoContent {
 		t.Errorf("delete status: %d, want 204", resp.StatusCode)
 	}
 	// 已删除：带凭证也查不到
-	resp, _ = doJSONAuth(t, "GET", srv.URL+"/api/v1/candidates/"+id, v["query_token"].(string), "")
+	resp, _ = doJSONAuth(t, "GET", srv.URL+"/candidates/"+id, v["query_token"].(string), "")
 	if resp.StatusCode != http.StatusNotFound {
-		t.Errorf("get after delete status: %d, want 404", resp.StatusCode)
+		t.Errorf("get after delete status: got %d, want 404", resp.StatusCode)
 	}
 }
 
 func TestCandidate_GetNotFound(t *testing.T) {
 	srv := newTestServer(t)
-	resp, _ := doJSON(t, "GET", srv.URL+"/api/v1/candidates/none", "")
+	resp, _ := doJSON(t, "GET", srv.URL+"/candidates/none", "")
 	if resp.StatusCode != http.StatusNotFound {
 		t.Errorf("status: got %d, want 404", resp.StatusCode)
+	}
+}
+
+// --- 内部写入端点鉴权 / CORS ---
+
+func TestAdminAuth(t *testing.T) {
+	srv := newTestServerWithOptions(t, Options{Auth: newFakeAuth(t)}, nil)
+
+	// 内部端点缺凭证 / 错凭证 → 401
+	resp, _ := doJSON(t, "POST", srv.URL+"/candidates", `{"name":"张三"}`)
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("create without token: got %d, want 401", resp.StatusCode)
+	}
+	resp, _ = doJSONAuth(t, "POST", srv.URL+"/candidates", "wrong", `{"name":"张三"}`)
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("create with wrong token: got %d, want 401", resp.StatusCode)
+	}
+	resp, _ = doJSONAuth(t, "GET", srv.URL+"/candidates", "wrong", "")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("list with wrong token: got %d, want 401", resp.StatusCode)
+	}
+
+	// 非管理员账号 → 403
+	resp, _ = doJSONAuth(t, "POST", srv.URL+"/candidates", "user-token", `{"name":"张三"}`)
+	if resp.StatusCode != http.StatusForbidden {
+		t.Errorf("create as non-admin: got %d, want 403", resp.StatusCode)
+	}
+
+	// 管理员账号 → 201
+	resp, _ = doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"张三"}`)
+	if resp.StatusCode != http.StatusCreated {
+		t.Errorf("create as admin: got %d, want 201", resp.StatusCode)
+	}
+
+	// 公开只读端点不需要身份云凭证
+	resp, _ = doJSON(t, "GET", srv.URL+"/assessments", "")
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("public assessments: got %d, want 200", resp.StatusCode)
+	}
+}
+
+func TestAdminAuth_UpstreamUnavailable(t *testing.T) {
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	t.Cleanup(upstream.Close)
+	srv := newTestServerWithOptions(t, Options{Auth: identity.New(upstream.URL)}, nil)
+
+	resp, _ := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"张三"}`)
+	if resp.StatusCode != http.StatusBadGateway {
+		t.Errorf("auth upstream down: got %d, want 502", resp.StatusCode)
+	}
+}
+
+func TestCORS(t *testing.T) {
+	origin := "https://lite.recurit.quanttide.com"
+	srv := newTestServerWithOptions(t, Options{CORSOrigins: []string{origin}}, nil)
+
+	req, _ := http.NewRequest("GET", srv.URL+"/assessments", nil)
+	req.Header.Set("Origin", origin)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("get assessments: %v", err)
+	}
+	resp.Body.Close()
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != origin {
+		t.Errorf("allow origin = %q, want %q", got, origin)
+	}
+
+	// 预检
+	req, _ = http.NewRequest("OPTIONS", srv.URL+"/assessments", nil)
+	req.Header.Set("Origin", origin)
+	req.Header.Set("Access-Control-Request-Method", "GET")
+	resp, err = http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("preflight: %v", err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusNoContent {
+		t.Errorf("preflight status = %d, want 204", resp.StatusCode)
+	}
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != origin {
+		t.Errorf("preflight allow origin = %q, want %q", got, origin)
+	}
+	if !strings.Contains(resp.Header.Get("Access-Control-Allow-Headers"), "Authorization") {
+		t.Errorf("preflight allow headers missing Authorization: %q", resp.Header.Get("Access-Control-Allow-Headers"))
+	}
+
+	// 非白名单来源不下发允许头
+	req, _ = http.NewRequest("GET", srv.URL+"/assessments", nil)
+	req.Header.Set("Origin", "https://evil.example.com")
+	resp, err = http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("get with disallowed origin: %v", err)
+	}
+	resp.Body.Close()
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != "" {
+		t.Errorf("disallowed origin should not get ACAO, got %q", got)
 	}
 }

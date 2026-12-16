@@ -60,6 +60,8 @@ resource "alicloud_fcv3_function" "this" {
     QTRECURIT_STORE_PATH          = alicloud_oss_bucket.data.bucket
     QTRECURIT_STORE_KEY           = "qtrecurit"
     QTRECURIT_LOG_FORMAT          = "json"
+    QTRECURIT_CORS_ORIGINS        = var.cors_origins
+    QTRECURIT_API_BASE_URL        = var.api_base_url
     QTCLOUD_OSS_ENDPOINT          = var.oss_endpoint
     QTCLOUD_OSS_ACCESS_KEY_ID     = var.oss_access_key_id
     QTCLOUD_OSS_ACCESS_KEY_SECRET = var.oss_access_key_secret

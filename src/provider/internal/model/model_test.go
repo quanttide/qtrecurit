@@ -52,13 +52,20 @@ func TestCandidateContract(t *testing.T) {
 	}
 }
 
-// TestCriteriaContract 验证考评标准三类资源的契约字段（以 criteria.json 为基准）。
+// TestCriteriaContract 验证考评标准只读资源的契约字段。
 func TestCriteriaContract(t *testing.T) {
 	policy := Policy{ID: "policy-philosophy", Title: "选人理念", Content: "……", Status: "active"}
 	criterion := Criterion{ID: "criterion-responsibility", Title: "责任心", Description: "……", Status: "active"}
-	assessment := Assessment{ID: "a1", Title: "考核分层说明", Content: "实训生/实习生/长期共建者/短期打手", Status: "active"}
+	section := Section{
+		Name:  "tiers",
+		Title: "三级漏斗",
+		Blocks: []Block{
+			{Kind: "p", Text: "上一级不过，淘汰到下一级。"},
+			{Kind: "tiers", Tiers: []Tier{{Name: "标准模式", Owner: "量潮科技", Description: "完成客户付费任务"}}},
+		},
+	}
 
-	for name, v := range map[string]any{"policy": policy, "criterion": criterion, "assessment": assessment} {
+	for name, v := range map[string]any{"policy": policy, "criterion": criterion, "section": section} {
 		data, err := json.Marshal(v)
 		if err != nil {
 			t.Fatalf("marshal %s: %v", name, err)
@@ -88,11 +95,52 @@ func TestCriteriaFieldsAlignWithSeedData(t *testing.T) {
 		t.Errorf("criterion: got %d fields %v, want 4 (id/title/description/status)", len(fields), fields)
 	}
 
-	assessment := Assessment{ID: "a", Title: "t", Content: "c", Status: "s"}
-	data, _ = json.Marshal(assessment)
-	fields = map[string]any{}
-	json.Unmarshal(data, &fields)
-	if len(fields) != 4 {
-		t.Errorf("assessment: got %d fields %v, want 4 (id/title/content/status)", len(fields), fields)
+}
+
+// TestSectionContract 验证考核说明小节契约与 Lite 的 Section 形状一致：
+// 每个块只输出本 kind 用到的字段，ordered:false 也必须保留。
+func TestSectionContract(t *testing.T) {
+	orderedFalse := false
+	section := Section{
+		Name:  "resume",
+		Title: "简历要求",
+		Blocks: []Block{
+			{Kind: "p", Text: "一段正文"},
+			{Kind: "list", Ordered: &orderedFalse, Items: []Item{{Name: "邮箱", Detail: "使用与本人对应的字母邮箱"}, {Name: "审议结果", Detail: "必须通过", Gate: true}}},
+			{Kind: "link", Lead: "参考文章：", Text: "如何制作简历", URL: "https://example.com"},
+		},
+	}
+	data, err := json.Marshal(section)
+	if err != nil {
+		t.Fatalf("marshal section: %v", err)
+	}
+	var decoded map[string]any
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatalf("unmarshal section: %v", err)
+	}
+	if decoded["name"] != "resume" || decoded["title"] != "简历要求" {
+		t.Errorf("section fields mismatch: %v", decoded)
+	}
+	blocks, _ := decoded["blocks"].([]any)
+	if len(blocks) != 3 {
+		t.Fatalf("got %d blocks, want 3", len(blocks))
+	}
+	list := blocks[1].(map[string]any)
+	if list["kind"] != "list" {
+		t.Errorf("block[1].kind = %v, want list", list["kind"])
+	}
+	if v, ok := list["ordered"]; !ok || v != false {
+		t.Errorf("ordered:false must be preserved, got %v (present=%v)", v, ok)
+	}
+	if _, ok := list["text"]; ok {
+		t.Errorf("list block must not emit text field")
+	}
+	items, _ := list["items"].([]any)
+	if len(items) != 2 || items[1].(map[string]any)["gate"] != true {
+		t.Errorf("items mismatch: %v", items)
+	}
+	link := blocks[2].(map[string]any)
+	if link["lead"] != "参考文章：" || link["url"] != "https://example.com" {
+		t.Errorf("link block mismatch: %v", link)
 	}
 }

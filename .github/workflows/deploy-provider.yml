@@ -6,6 +6,8 @@
 #   - OSS 状态桶 quanttide-terraform-state 已存在（状态键 qtrecurit/provider.tfstate）
 # 所需 secrets（org 级）：ALIYUN_ACCESS_KEY_ID / ALIYUN_ACCESS_KEY_SECRET /
 #   ALIYUN_ACR_USERNAME / ALIYUN_ACR_PASSWORD / ALIYUN_ACR_REGISTRY
+# 内部写入端点经 qtcloud-auth 核对身份（QTRECURIT_API_BASE_URL 派生 <base>/qtcloud-auth），
+# 不另立独立 Token。
 #
 # 镜像 tag 用 <版本>-<短commit>，不复用同一串：FC 对同一 tag 不重拉镜像。
 # 数据：桶 qtrecurit-provider 是正本（一个集合一个对象），改内容 = 传对象，不发版本。

@@ -20,36 +20,53 @@ go run ./cmd/server
 ### 考评标准（只读，透明公开）
 
 | 方法 | 路径 | 说明 |
-|------|------|------|
-| GET | `/api/v1/policies` | 政策列表 |
-| GET | `/api/v1/policies/{id}` | 政策详情 |
-| GET | `/api/v1/criteria` | 筛选标准列表 |
-| GET | `/api/v1/criteria/{id}` | 筛选标准详情 |
-| GET | `/api/v1/assessments` | 考核说明列表 |
-| GET | `/api/v1/assessments/{id}` | 考核说明详情 |
+|:-----|:-----|:-----|
+| GET | `/policies` | 政策列表 |
+| GET | `/policies/{id}` | 政策详情 |
+| GET | `/criteria` | 筛选标准列表 |
+| GET | `/criteria/{id}` | 筛选标准详情 |
+| GET | `/assessments` | 考核说明小节列表（`Section` 契约与 Lite 一致） |
+| GET | `/assessments/{id}` | 考核说明小节详情（`id` 即 `section.name`） |
 
 ### 候选人档案（内部写入 + 候选人自查询）
 
 | 方法 | 路径 | 说明 |
-|------|------|------|
-| GET | `/api/v1/candidates` | 候选人列表（内部） |
-| POST | `/api/v1/candidates` | 创建候选人（内部写入，自动签发查询凭证） |
-| GET | `/api/v1/candidates/{id}` | 候选人凭查询凭证查看自己的档案 |
-| PUT | `/api/v1/candidates/{id}` | 更新候选人（内部） |
-| DELETE | `/api/v1/candidates/{id}` | 删除候选人（内部） |
+|:-----|:-----|:-----|
+| GET | `/candidates` | 候选人列表（内部，身份云管理员） |
+| POST | `/candidates` | 创建候选人（内部写入，自动签发查询凭证，身份云管理员） |
+| GET | `/candidates/{id}` | 候选人凭查询凭证查看自己的档案 |
+| GET | `/me` | 候选人只凭查询凭证查看自己的档案（推荐 Lite 使用） |
+| PUT | `/candidates/{id}` | 更新候选人（内部，身份云管理员） |
+| DELETE | `/candidates/{id}` | 删除候选人（内部，身份云管理员） |
+
+内部写入端点：携带 `Authorization: Bearer <access_token>`，经 qtcloud-auth `/userinfo` 核对 `role=admin`；缺失/无效返回 `401`，非管理员返回 `403`，身份云不可用返回 `502`。
 
 ## 示例
 
 ### 考评标准只读
 
 ```bash
-curl http://localhost:8000/api/v1/assessments
+curl http://localhost:8000/assessments
+```
+
+返回小节数组，每个小节形状与 Lite 的 `Section` 一致：
+
+```json
+{
+  "name": "tiers",
+  "title": "三级漏斗",
+  "blocks": [
+    { "kind": "p", "text": "上一级不过，淘汰到下一级。" },
+    { "kind": "tiers", "tiers": [{ "name": "标准模式", "owner": "量潮科技", "description": "…" }] }
+  ]
+}
 ```
 
 ### 内部写入：创建候选人（评估 + 信任记录同构）
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/candidates \
+curl -X POST http://localhost:8000/candidates \
+  -H 'Authorization: Bearer <qtcloud-auth access_token>' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "张三",
@@ -79,14 +96,14 @@ curl -X POST http://localhost:8000/api/v1/candidates \
 
 ### 候选人自查询
 
-候选人访问自己的档案时在请求头携带查询凭证：
+候选人访问自己的档案时在请求头携带查询凭证；推荐使用不带 id 的 `/me`：
 
 ```bash
-curl http://localhost:8000/api/v1/candidates/3f2a... \
+curl http://localhost:8000/me \
   -H 'Authorization: Bearer 9c1b...'
 ```
 
-凭证缺失或无效时返回 `401`。
+也可按 id 查询 `GET /candidates/{id}`。响应不会回显 `query_token`；凭证缺失或无效时返回 `401`。
 
 ## 运行测试
 

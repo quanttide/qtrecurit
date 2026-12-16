@@ -34,7 +34,7 @@ tests/                    # 集成测试：按候选人动线驱动整个 App（
 
 ## 数据面
 
-契约静态先行：页面只认 `models/assessment.ts` 的 `Section` 形状，数据源当前为仓内静态载荷；Provider 接通后换数据源（考核说明 `GET /api/v1/assessments`、候选人档案 `GET /api/v1/candidates/{id}`），页面不动。v0 不接服务端，`data/` 之外没有请求。
+契约静态先行：页面只认 `models/assessment.ts` 的 `Section` 形状，数据源当前为仓内静态载荷；Provider 接通后换数据源（考核说明 `GET /assessments`、候选人档案 `GET /me` 凭查询凭证），页面不动。v0 不接服务端，`data/` 之外没有请求。
 
 文字只换载体、不改写：正本是 `src/site/src/pages/Assessment.tsx` 与 `Application.tsx`，`src/models/assessment.test.ts` 逐句比对，site 改了这里必须同步。联盟档案 `data/profile/qtrecurit/assessment.md` 是旧口径（缺三级漏斗、评分规则、教学实习三节），不作正本。
 
@@ -42,5 +42,5 @@ tests/                    # 集成测试：按候选人动线驱动整个 App（
 
 ## 待接
 
-- 我的：Provider 的查询凭证档案（评估记录与信任记录同构）
+- 我的：Provider 的查询凭证档案（`GET /me`，评估记录与信任记录同构）
 - 发版：版本号与 `lite/*` tag 归用户，上线走 `quanttide-site-release`
