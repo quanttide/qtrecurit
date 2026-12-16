@@ -1,8 +1,7 @@
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import AppBar from './components/AppBar'
 import TabBar from './components/TabBar'
-import Home from './pages/Home'
-import Positions from './pages/Positions'
+import Applyment from './pages/Applyment'
 import Scoring from './pages/Scoring'
 import Mine from './pages/Mine'
 import Process from './pages/Process'
@@ -15,14 +14,13 @@ import './App.css'
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path={ROUTE_PATHS.assessment} element={<Home />} />
-      <Route path={ROUTE_PATHS.positions} element={<Positions />} />
+      <Route path={ROUTE_PATHS.applyment} element={<Applyment />} />
       <Route path={ROUTE_PATHS.scoring} element={<Scoring />} />
       <Route path={ROUTE_PATHS.mine} element={<Mine />} />
       <Route path={ROUTE_PATHS.process} element={<Process />} />
       <Route path={ROUTE_PATHS.teaching} element={<Teaching />} />
       <Route path={ROUTE_PATHS.materials} element={<Materials />} />
-      <Route path="*" element={<Navigate to={ROUTE_PATHS.assessment} replace />} />
+      <Route path="*" element={<Navigate to={ROUTE_PATHS.applyment} replace />} />
     </Routes>
   )
 }

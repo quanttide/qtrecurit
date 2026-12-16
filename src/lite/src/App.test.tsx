@@ -3,12 +3,11 @@ import { act, render, screen, within } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from './App'
 
-// 冒烟：页签三页、帮助压入四页必须渲染出内容。锁屏（坏 import、渲染期崩溃、内容定位失败）会在这里失败
+// 冒烟：页签两页、帮助压入四页必须渲染出内容。锁屏（坏 import、渲染期崩溃、内容定位失败）会在这里失败
 describe('页面渲染冒烟', () => {
   const routes = [
-    { path: '/', text: '我的考核' },
-    { path: '/', text: '凭查询凭证接入考核系统' },
-    { path: '/positions', text: '在招岗位' },
+    { path: '/', text: '报名方式' },
+    { path: '/', text: /recurit@quanttide\.cn/ },
     { path: '/process', text: '「微型创业」式考核' },
     { path: '/process', text: '具体的考核过程' },
     { path: '/process', text: '了解动态' },
@@ -31,16 +30,16 @@ describe('页面渲染冒烟', () => {
     })
   }
 
-  it('顶栏标题与底部三页签', async () => {
+  it('顶栏标题与底部两页签', async () => {
     window.history.pushState({}, '', '/')
     render(<App />)
     await act(async () => {})
     expect(screen.getByRole('heading', { name: '量潮招聘' })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: '主导航' })
     expect(nav).toBeInTheDocument()
-    // 页签为岗位、考核与我的三个
-    expect(within(nav).getAllByRole('link')).toHaveLength(3)
-    for (const label of ['岗位', '考核', '我的']) {
+    // 页签为申请与我的两个
+    expect(within(nav).getAllByRole('link')).toHaveLength(2)
+    for (const label of ['申请', '我的']) {
       expect(within(nav).getAllByText(label).length).toBeGreaterThan(0)
     }
   })
@@ -53,14 +52,14 @@ describe('页面渲染冒烟', () => {
     })
   }
 
-  it('未知路径回考核台', async () => {
+  it('未知路径回申请页', async () => {
     window.history.pushState({}, '', '/whatever')
     render(<App />)
     await act(async () => {})
-    expect(screen.getAllByText('我的考核').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('报名方式').length).toBeGreaterThan(0)
   })
 
-  it('考核台出考核说明入口', async () => {
+  it('申请页出考核说明入口', async () => {
     window.history.pushState({}, '', '/')
     render(<App />)
     await act(async () => {})

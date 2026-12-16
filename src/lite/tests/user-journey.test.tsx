@@ -1,43 +1,26 @@
 import { describe, it, expect } from 'vitest'
-import { waitFor } from '@testing-library/react'
 import { openApp } from './support/user'
-import { MOCK_ME_TOKEN } from './setup'
 
 // 用例层：按候选人真实的先后顺序走一遍。每步只断言屏幕上该出现什么、该消失什么，
 // 以及页签 / 返回这两个微信式外壳的接缝有没有接对——不看实现，只看用户看到的。
 
 describe('候选人动线', () => {
-  it('从未接入接入考核台，按证据缺口看下一步，再看帮助页与我的', async () => {
+  it('打开申请页看报名方式与材料要求，再看帮助页与我的', async () => {
     const u = openApp('/')
 
-    // 未接入：先看到接入卡，不展示假档案
-    u.seeHeading('我的考核')
-    u.see('凭查询凭证接入考核系统')
-    expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
+    // 申请页：报名方式与五节材料要求
+    u.seeHeading('报名方式')
+    u.see('将报名材料发送至 recurit@quanttide.cn')
+    u.seeHeading('邮件')
+    u.seeHeading('简历')
+    u.seeHeading('自荐信')
+    u.seeHeading('工作计划书')
+    u.seeHeading('后续')
+    expect(u.tabs()).toEqual(['申请', '我的'])
     expect(u.hasBack()).toBe(false)
 
-    // 输入查询凭证接入：看到目标岗位、考核路径、证据进度与缺口
-    await u.type('查询凭证', MOCK_ME_TOKEN)
-    await u.click('接入')
-    await waitFor(() => u.see('数据工程师'))
-
-    u.see('张三')
-    u.see('实训生 · T0-A')
-    u.see('标准模式 · 数据')
-    u.see('2 / 4')
-    u.see('闸门 1 / 1')
-    u.see('客户付费任务')
-    u.see('★ 闸门')
-    u.see('已具备')
-    u.see('缺失')
-    u.see('命中记录：实训项目交付')
-    u.see('补齐：客户好评')
-    u.see('问卷分析')
-    u.see('责任心问卷')
-    expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
-
-    // 考核路径里的相关说明通向帮助页：压入页藏页签、露返回
-    await u.click('考核过程')
+    // 考核说明通向帮助页：压入页藏页签、露返回
+    await u.click('具体的考核过程 →')
     expect(u.url()).toBe('/process')
     u.seeHeading('具体的考核过程')
     expect(u.tabs()).toEqual([])
@@ -45,7 +28,7 @@ describe('候选人动线', () => {
 
     await u.clickBack()
     expect(u.url()).toBe('/')
-    expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
+    expect(u.tabs()).toEqual(['申请', '我的'])
 
     // 我的：档案服务状态卡
     await u.click('我的')
@@ -79,7 +62,7 @@ describe('考核说明入口', () => {
 
       await u.clickBack()
       expect(u.url()).toBe('/')
-      expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
+      expect(u.tabs()).toEqual(['申请', '我的'])
     })
   }
 })
