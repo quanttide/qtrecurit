@@ -96,14 +96,14 @@ GET /assessments/{id}
 
 ## 岗位（只读）
 
-岗位是证据的记账单位：招聘门户（site）讲清楚的是广告面（职责、薪酬、报名方式），Provider 承载的是证据目标面——这个岗位走哪条考核路径、认什么证据。候选人档案按 `position` 挂目标岗位，证据按岗位积累。
+岗位是证据的记账单位：招聘门户（site）讲清楚的是广告面（职责、薪酬），Provider 承载的是证据目标面——这个岗位走哪条考核路径、认什么证据。两面在同一个契约里：广告面字段由 site 岗位正本同步进种子，证据目标面字段在种子维护。候选人档案按 `position` 挂目标岗位，证据按岗位积累。
 
 ### 岗位契约
 
 ```ts
 Position {
   id, name, employer,
-  employment?, category?,
+  employment?, category?, duty?, salary?,
   assessment: { mode?, direction?, sections? },
   evidence: EvidenceRequirement[]
 }
@@ -117,6 +117,8 @@ EvidenceRequirement { id, title, description?, record_types, gate? }
 | `employer` | 雇主 id（招聘门户 employers 的键：`qttech` / `qtacademy`） |
 | `employment` | 用工类型（全职 / 实习 / 兼职），广告面字段 |
 | `category` | 岗位类别（技术类 / 产品类 / 市场类 / 职能类 / 管理类 / 科研类），广告面字段 |
+| `duty` | 岗位职责，广告面字段 |
+| `salary` | 薪酬待遇，广告面字段；未填不输出 |
 | `assessment.mode` | 三级漏斗模式（标准 / 众包 / 课堂，见考核说明 `tiers` 小节）；映射未定稿时为空 |
 | `assessment.direction` | 标准模式的考核方向（数据 / 课堂 / 云 / 咨询，即考核题目四方向）；映射未定稿时为空 |
 | `assessment.sections` | 该岗位要看的考核说明小节（`assessments` 的 `name` 子集） |
@@ -141,7 +143,7 @@ GET /positions
 GET /positions/{id}
 ```
 
-返回 `Position[]` / 单个 `Position`；`id` 即种子键；不存在返回 `404`。正本是 `src/provider/seed/positions.json`（`{"records": {…}}`，手维护）：岗位清单与雇主归属已定，`assessment` 映射与 `evidence` 清单为待明确项、留空不放假数据；广告正文（职责、薪酬）暂留招聘门户，门户转读本 API 时并入契约。线上数据桶：`oss://qtrecurit-provider/qtrecurit/positions.json`（与考核种子同桶，改内容 = 传对象，不发版本）。
+返回 `Position[]` / 单个 `Position`；`id` 即种子键；不存在返回 `404`。正本分两层：广告面字段（`name` / `employer` / `employment` / `category` / `duty` / `salary`）来自 site 的 `src/site/src/data/positions.ts`，由 `scripts/sync-provider-data.mjs` 生成进 `src/provider/seed/positions.json`；`assessment` 映射与 `evidence` 清单为 Provider 专属字段，留空表示待明确项、不放假数据，同步时按 id 保留。线上数据桶：`oss://qtrecurit-provider/qtrecurit/positions.json`（与考核种子同桶，改内容 = 传对象，不发版本）。
 
 ## 政策与筛选标准（只读）
 

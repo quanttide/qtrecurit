@@ -101,9 +101,12 @@ func TestCriteriaFieldsAlignWithSeedData(t *testing.T) {
 // record_types 与 gate:true 保留，未定稿的映射字段省略，空 description 不输出。
 func TestPositionContract(t *testing.T) {
 	position := Position{
-		ID:       "data-engineer",
-		Name:     "数据工程师",
-		Employer: "qtacademy",
+		ID:         "data-engineer",
+		Name:       "数据工程师",
+		Employer:   "qtacademy",
+		Employment: "实习",
+		Category:   "技术类",
+		Duty:       "负责系统架构设计、软件编程、算法开发、技术创新及相关技术支持工作。",
 		Assessment: PositionAssessment{
 			Mode:      "标准",
 			Direction: "数据",
@@ -123,6 +126,12 @@ func TestPositionContract(t *testing.T) {
 	}
 	if decoded["id"] != "data-engineer" || decoded["employer"] != "qtacademy" {
 		t.Errorf("scalar fields mismatch: %v", decoded)
+	}
+	if decoded["duty"] != "负责系统架构设计、软件编程、算法开发、技术创新及相关技术支持工作。" {
+		t.Errorf("duty mismatch: %v", decoded["duty"])
+	}
+	if _, ok := decoded["salary"]; ok {
+		t.Errorf("empty salary must be omitted")
 	}
 	assessment, ok := decoded["assessment"].(map[string]any)
 	if !ok {

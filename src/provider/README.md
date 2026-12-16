@@ -50,7 +50,7 @@ go run ./cmd/server
 
 考评标准是透明公开的基础——无需登录即可读。考核说明 `assessments` 的小节形状（`Section / Block / Item / Tier`）与 `src/lite/src/models/assessment.ts` 一致，页面可直接消费；种子由 `scripts/sync-provider-data.mjs` 从 Lite 载荷生成。
 
-岗位 `positions` 是证据的记账单位：岗位定义认什么证据（`evidence` 要求清单，按 `Record.type` 对候选人记录）与考核路径映射（`assessment.mode/direction/sections`），匹配归消费端（Lite 呈现我有什么/缺什么，Studio 呈现证据齐不齐）；种子 `src/provider/seed/positions.json` 为正本（手维护），映射与证据要求为待明确项、留空不放假数据；线上数据桶 `oss://qtrecurit-provider/qtrecurit/positions.json`，种子一致性由守卫测试把关。
+岗位 `positions` 是证据的记账单位：广告面字段（`name` / `employer` / `employment` / `category` / `duty` / `salary`）由 `scripts/sync-provider-data.mjs` 从 Site 的 `src/site/src/data/positions.ts` 正本生成进种子；岗位定义认什么证据（`evidence` 要求清单，按 `Record.type` 对候选人记录）与考核路径映射（`assessment.mode/direction/sections`）在种子维护、留空表示待明确项，匹配归消费端（Lite 呈现我有什么/缺什么，Studio 呈现证据齐不齐）；线上数据桶 `oss://qtrecurit-provider/qtrecurit/positions.json`，种子一致性由守卫测试把关。
 
 候选人档案的评估字段与信任字段同构（统一 `records` 记录单元），筛选评估的产出即信任档案的记录；`position` 挂目标岗位，证据按岗位积累。
 

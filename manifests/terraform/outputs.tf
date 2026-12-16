@@ -39,6 +39,8 @@ output "apigateway_apis" {
     "qtrecurit-criterion → GET /qtrecurit/criteria/{id} → /criteria/{id}",
     "qtrecurit-assessments → GET /qtrecurit/assessments → /assessments",
     "qtrecurit-assessment → GET /qtrecurit/assessments/{id} → /assessments/{id}",
+    "qtrecurit-positions → GET /qtrecurit/positions → /positions",
+    "qtrecurit-position → GET /qtrecurit/positions/{id} → /positions/{id}",
     "qtrecurit-candidates → GET /qtrecurit/candidates → /candidates",
     "qtrecurit-candidates-post → POST /qtrecurit/candidates → /candidates",
     "qtrecurit-candidate → GET /qtrecurit/candidates/{id} → /candidates/{id}",

@@ -15,7 +15,7 @@ qtrecurit Site 是**对外招聘门户**——招聘启事与招聘数据的公�
 
 ## 数据
 
-- `src/site/src/data/positions.ts`：岗位（`name` / `employment` / `category` / `duty` / `employerId` / `salary`）
+- `src/site/src/data/positions.ts`：岗位（`id` / `name` / `employment` / `category` / `duty` / `employerId` / `salary`）；广告面正本，经 `scripts/sync-provider-data.mjs` 同步到 Provider 种子
 - `src/site/src/data/employers.ts`：雇主（`id` / `name` / `intro` / `applyEmail` / `subjectFormat`）
 - 当前为仓内静态数据；规划中的线上投递/状态查询与多租户页面见 `doc/screens/`（已暂缓，投递仍为邮件）
 

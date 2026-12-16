@@ -3,6 +3,8 @@ export type Employment = '全职' | '实习' | '兼职'
 export type Category = '技术类' | '产品类' | '市场类' | '职能类' | '管理类' | '科研类'
 
 export interface Position {
+  // 语义键：Provider 岗位种子与路由 id 共用（岗位广告面正本）
+  id: string
   name: string
   employment: Employment
   category: Category
@@ -16,6 +18,7 @@ export interface Position {
 export const positions: Position[] = [
   // 量潮科技——正式实习
   {
+    id: 'executive-assistant',
     name: '执行助理',
     employment: '实习',
     category: '管理类',
@@ -23,6 +26,7 @@ export const positions: Position[] = [
     employerId: 'qttech',
   },
   {
+    id: 'architect',
     name: '架构师',
     employment: '实习',
     category: '技术类',
@@ -30,6 +34,7 @@ export const positions: Position[] = [
     employerId: 'qttech',
   },
   {
+    id: 'product-manager',
     name: '产品经理',
     employment: '实习',
     category: '产品类',
@@ -37,6 +42,7 @@ export const positions: Position[] = [
     employerId: 'qttech',
   },
   {
+    id: 'marketing-manager',
     name: '市场经理',
     employment: '实习',
     category: '市场类',
@@ -44,6 +50,7 @@ export const positions: Position[] = [
     employerId: 'qttech',
   },
   {
+    id: 'admin-manager',
     name: '行政经理',
     employment: '实习',
     category: '职能类',
@@ -53,6 +60,7 @@ export const positions: Position[] = [
 
   // 量潮实训基地——教学实习：全部初级岗；与公司按手艺分层配对（助理 vs 经理），技术手艺由工程师岗承接
   {
+    id: 'data-engineer',
     name: '数据工程师',
     employment: '实习',
     category: '技术类',
@@ -60,6 +68,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'fullstack-engineer',
     name: '全栈工程师',
     employment: '实习',
     category: '技术类',
@@ -67,6 +76,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'product-assistant',
     name: '产品助理',
     employment: '实习',
     category: '产品类',
@@ -74,6 +84,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'business-assistant',
     name: '商务助理',
     employment: '实习',
     category: '市场类',
@@ -81,6 +92,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'customer-assistant',
     name: '客户助理',
     employment: '实习',
     category: '市场类',
@@ -88,6 +100,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'brand-assistant',
     name: '品牌助理',
     employment: '实习',
     category: '市场类',
@@ -95,6 +108,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'marketing-assistant',
     name: '营销助理',
     employment: '实习',
     category: '市场类',
@@ -102,6 +116,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'pr-assistant',
     name: '公关助理',
     employment: '实习',
     category: '市场类',
@@ -109,6 +124,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'hr-assistant',
     name: '人事助理',
     employment: '实习',
     category: '职能类',
@@ -116,6 +132,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'finance-assistant',
     name: '财务助理',
     employment: '实习',
     category: '职能类',
@@ -123,6 +140,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'legal-assistant',
     name: '法务助理',
     employment: '实习',
     category: '职能类',
@@ -130,6 +148,7 @@ export const positions: Position[] = [
     employerId: 'qtacademy',
   },
   {
+    id: 'office-admin-assistant',
     name: '行政助理',
     employment: '实习',
     category: '职能类',

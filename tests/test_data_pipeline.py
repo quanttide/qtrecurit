@@ -22,8 +22,8 @@ def _run_sync(script: str) -> subprocess.CompletedProcess:
     )
 
 
-def test_provider_seed_in_sync_with_lite():
-    """Provider 种子由 Lite 载荷生成，--check 必须通过。"""
+def test_provider_seed_in_sync_with_sources():
+    """Provider 种子：考核由 Lite 载荷生成、岗位广告面由 Site 岗位正本生成，--check 必须通过。"""
     proc = _run_sync("sync-provider-data.mjs")
     assert proc.returncode == 0, proc.stderr
 
@@ -50,6 +50,22 @@ def test_provider_section_matches_studio_asset(provider):
         assert resp.status_code == 200, name
         studio_asset = json.loads((STUDIO_ASSESSMENT_DIR / f"{name}.json").read_text())
         assert resp.json() == studio_asset, name
+
+
+def test_provider_positions_match_site_source(provider):
+    """Provider /positions 的广告面字段与 Site 岗位正本一致（含职责）。"""
+    import re
+
+    site_source = (ROOT / "src" / "site" / "src" / "data" / "positions.ts").read_text()
+    names = set(re.findall(r"name:\s*'([^']+)'", site_source))
+    duties = set(re.findall(r"duty:\s*'([^']+)'", site_source))
+
+    resp = requests.get(f"{provider}/positions", timeout=10)
+    assert resp.status_code == 200
+    positions = resp.json()
+    assert len(positions) == len(names)
+    assert {p["name"] for p in positions} == names
+    assert {p["duty"] for p in positions} == duties
 
 
 def test_section_contract_shape(provider):

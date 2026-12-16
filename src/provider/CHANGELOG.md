@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.1.0-beta.3] - 2026-12-16
+
+### 新增
+
+- 岗位契约并入广告面字段 `duty` / `salary`：Site 的 `src/site/src/data/positions.ts` 为岗位广告面正本，`scripts/sync-provider-data.mjs` 同步进 `seed/positions.json`（按 id 保留种子里的 `assessment` / `evidence` 元数据），种子守卫与接口测试验收职责与 Site 正本一致
+
 ## [0.1.0-beta.2] - 2026-12-16
 
 ### 新增

@@ -61,6 +61,9 @@ func TestCommittedSeedsConsistent(t *testing.T) {
 		if position.Name == "" || position.Employer == "" {
 			t.Errorf("positions[%s]: name/employer incomplete: %+v", key, position)
 		}
+		if position.Duty == "" {
+			t.Errorf("positions[%s]: empty duty（广告面字段由 site 岗位正本同步）", key)
+		}
 		for _, req := range position.Evidence {
 			if req.ID == "" || req.Title == "" {
 				t.Errorf("positions[%s]: evidence %q: id/title incomplete", key, req.ID)

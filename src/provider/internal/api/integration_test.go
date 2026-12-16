@@ -163,7 +163,7 @@ func TestCriteria_WriteNotAllowed(t *testing.T) {
 // gate:true 与 record_types 保留，空 evidence 保持 []（不是 null），空 assessment 映射不输出字段。
 func TestPositions_Contract(t *testing.T) {
 	seed := `{"records":{
-		"data-engineer":{"id":"data-engineer","name":"数据工程师","employer":"qtacademy","employment":"实习","category":"技术类","assessment":{},"evidence":[
+		"data-engineer":{"id":"data-engineer","name":"数据工程师","employer":"qtacademy","employment":"实习","category":"技术类","duty":"负责系统架构设计、软件编程、算法开发、技术创新及相关技术支持工作。","assessment":{},"evidence":[
 			{"id":"paid-task","title":"客户付费任务","record_types":["考核沉淀"],"gate":true},
 			{"id":"client-review","title":"客户好评","record_types":["历史行为"]}
 		]},
@@ -194,6 +194,9 @@ func TestPositions_Contract(t *testing.T) {
 	}
 	if v["employer"] != "qtacademy" {
 		t.Errorf("employer = %v, want qtacademy", v["employer"])
+	}
+	if v["duty"] != "负责系统架构设计、软件编程、算法开发、技术创新及相关技术支持工作。" {
+		t.Errorf("duty = %v, want site 岗位正本职责", v["duty"])
 	}
 	evidence, _ := v["evidence"].([]any)
 	if len(evidence) != 2 {

@@ -25,15 +25,15 @@
 - 生产入口走系统级 API 网关：`https://api.quanttide.com/qtrecurit`，网关只做转发，回源 FC。
 - 网关路由与 provider 路由一一对应；旧 `/api/v1` 路径必须下线，回读 `404`。
 - 浏览器跨域来源配到 `QTRECURIT_CORS_ORIGINS`；`OPTIONS` 预检返回 `204`，允许 `Authorization / Content-Type`。
-- 网关回读：`GET /qtrecurit/healthz` 返回 `{"status":"ok"}`；`GET /qtrecurit/assessments` 返回小节数组；无凭证访问 `/qtrecurit/me` 与 `/qtrecurit/candidates` 返回 `401`。
+- 网关回读：`GET /qtrecurit/healthz` 返回 `{"status":"ok"}`；`GET /qtrecurit/assessments` 返回小节数组；`GET /qtrecurit/positions` 返回岗位数组；无凭证访问 `/qtrecurit/me` 与 `/qtrecurit/candidates` 返回 `401`。
 
 ## 4. 数据验收
 
-- 考核说明正本是 Lite 的 `src/lite/data/assessment/*.ts`；Provider 种子由 `scripts/sync-provider-data.mjs` 生成，不手抄正文。
+- 考核说明正本是 Lite 的 `src/lite/data/assessment/*.ts`；岗位广告面正本是 Site 的 `src/site/src/data/positions.ts`。Provider 种子均由 `scripts/sync-provider-data.mjs` 生成，不手抄正文。
 - `node scripts/sync-provider-data.mjs --check` 通过；`node scripts/sync-studio-data.mjs --check` 通过。
-- 种子对象已上传到 `oss://qtrecurit-provider/qtrecurit/assessments.json` 与 `oss://qtrecurit-provider/qtrecurit/positions.json`，桶内对象与本地种子一致；种子一致性由 `internal/api` 的种子守卫测试把关（键名、契约形状、考核小节引用）。
+- 种子对象已上传到 `oss://qtrecurit-provider/qtrecurit/assessments.json` 与 `oss://qtrecurit-provider/qtrecurit/positions.json`，桶内对象与本地种子一致；种子一致性由 `internal/api` 的种子守卫测试把关（键名、契约形状、考核小节引用、岗位职责非空）。
 - 展示层文案（`models/display.ts`、示意案例、档案状态卡）留在 Lite，不进 Provider。
-- 岗位只存证据要求契约，匹配按 `Record.type` 归消费端；种子 `src/provider/seed/positions.json` 为正本，`assessment` 映射与 `evidence` 清单待明确项留空，不放假数据。
+- 岗位只存证据要求契约，匹配按 `Record.type` 归消费端；`assessment` 映射与 `evidence` 清单待明确项留空，不放假数据；广告面字段随 site 正本同步。
 
 ## 5. 发布验收
 

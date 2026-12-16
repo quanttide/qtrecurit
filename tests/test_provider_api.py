@@ -231,6 +231,7 @@ def test_positions_contract(provider):
     assert positions, "种子应至少有一个岗位"
     for p in positions:
         assert p["id"] and p["name"] and p["employer"]
+        assert p["duty"], f"岗位 {p['id']} 缺广告面职责"
         assert isinstance(p["assessment"], dict)
         assert isinstance(p["evidence"], list)
 

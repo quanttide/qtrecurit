@@ -1,7 +1,8 @@
 package model
 
-// 岗位（只读 API）：招聘门户讲清楚的是广告面（职责、薪酬、报名方式），
+// 岗位（只读 API）：招聘门户讲清楚的是广告面（职责、薪酬），
 // Provider 承载的是证据目标面——这个岗位走哪条考核路径、认什么证据。
+// 两面对外同一个契约：广告面字段由 site 岗位正本同步进种子，证据目标面字段在种子维护。
 //
 // 证据记账的分工：岗位定义「认什么证据」（要求清单），候选人 records 是
 // 「证据实例」（评估记录 + 信任记录同构单元）。要求按 Record.type 对实例，
@@ -24,6 +25,12 @@ type Position struct {
 
 	// Category 是岗位类别（技术类 / 产品类 / 市场类 / 职能类 / 管理类 / 科研类），广告面字段。
 	Category string `json:"category,omitempty"`
+
+	// Duty 是岗位职责，广告面字段。
+	Duty string `json:"duty,omitempty"`
+
+	// Salary 是薪酬待遇，广告面字段；未填时不输出。
+	Salary string `json:"salary,omitempty"`
 
 	// Assessment 是考核路径映射：该岗位走哪条考核、看哪几节考核说明。
 	// 方向与模式的对应尚未定稿，允许整段为空。

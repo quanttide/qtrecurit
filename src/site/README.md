@@ -19,7 +19,7 @@
 | `/employers` | 雇主卡片（简介、在招岗位数） |
 | `/employers/:employerId` | 雇主独立页：简介、在招岗位与应聘方式，可转发 |
 
-数据当前为仓内静态：`src/site/src/data/positions.ts`（岗位）、`employers.ts`（雇主）。规划见 `docs/dev-guide/roadmap.md` 与 `doc/index.md`。
+数据当前为仓内静态：`src/site/src/data/positions.ts`（岗位，广告面正本，含 `id`）、`employers.ts`（雇主）。岗位广告面由 `scripts/sync-provider-data.mjs` 同步到 Provider 种子并上传 OSS，供 Lite 的岗位页签读取；改岗位信息后跑一次同步。规划见 `docs/dev-guide/roadmap.md` 与 `doc/index.md`。
 
 ## 开发
 

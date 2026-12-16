@@ -1,7 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
 ### 变更
 
+- 岗位数据补 `id`（与 Provider 岗位种子与路由 id 共用）；`positions.ts` 定为岗位广告面正本，经 `scripts/sync-provider-data.mjs` 同步到 Provider 种子供 Lite 岗位页签读取
 - 首页门户新增通向候选人考核台的入口：考核进行中进 lite（lite.recurit.quanttide.com）看考核过程、评分规则与投递材料；分工对齐 qtclass site/lite——site 公开门户，lite 候选人完整站
 
 ## [0.4.2] - 2026-12-08
