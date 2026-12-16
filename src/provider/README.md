@@ -25,6 +25,8 @@ go run ./cmd/server
 
 ## API
 
+生产入口走系统级 API 网关：`https://api.quanttide.com/qtrecurit`（网关只做转发，回源 FC 直连地址见 `manifests/terraform/outputs.tf`）。
+
 | 域 | 端点 | 鉴权 | 说明 |
 |:---|:-----|:-----|:-----|
 | Health | `GET /healthz` | 否 | 健康检查 |

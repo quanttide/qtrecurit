@@ -9,6 +9,8 @@ go run ./cmd/server
 
 服务默认监听 `http://127.0.0.1:8000`，可通过 `QTRECURIT_ADDR` 修改。
 
+生产入口走系统级 API 网关：`https://api.quanttide.com/qtrecurit`。下文示例用本地地址，线上把基址换成网关地址即可。
+
 ## API 端点
 
 ### 健康检查
