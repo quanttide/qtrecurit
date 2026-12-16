@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [0.1.0-beta.1] - 2026-12-16
+
+### Changed
+- 在 provider 文档中登记 beta.1 阶段晋级说明
+
 ## [未发布]
 
 ### 变更
