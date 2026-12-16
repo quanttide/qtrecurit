@@ -172,22 +172,6 @@ function Applyment() {
       <h2 className="applyTitle">申请</h2>
 
       <section className="card">
-        <label htmlFor="apply-mode">考核模式</label>
-        <select
-          id="apply-mode"
-          value={mode}
-          onChange={(event) => pickMode(event.target.value as Mode)}
-        >
-          <option value="">请选择</option>
-          {MODES.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-      </section>
-
-      <section className="card">
         <div className="row">
           <div>
             <label htmlFor="apply-name">
@@ -257,6 +241,22 @@ function Applyment() {
             />
           </div>
         </div>
+      </section>
+
+      <section className="card">
+        <label htmlFor="apply-mode">考核模式</label>
+        <select
+          id="apply-mode"
+          value={mode}
+          onChange={(event) => pickMode(event.target.value as Mode)}
+        >
+          <option value="">请选择</option>
+          {MODES.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
       </section>
 
       {mode === '标准模式' && (
