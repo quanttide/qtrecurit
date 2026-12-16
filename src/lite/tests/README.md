@@ -15,7 +15,9 @@
 | 层 | 文件 | 职责 |
 |---|---|---|
 | 基础层 | `support/user.tsx` | 挂载整个 App，暴露 `openApp / see / click / clickBack / tabs / headings / href / url` |
+| 测试夹具 | `setup.ts` | 默认拦截网络：`/positions` 返回示例岗位，测试不连线上 Provider |
 | 用例层 | `user-journey.test.tsx` | 完整动线 + 考核台五个入口逐个点 |
+| 用例层 | `positions.test.tsx` | 岗位页签读取 Provider 列表、分组展示与失败态 |
 | 用例层 | `deep-link.test.tsx` | 深链直达、转发链接、打错地址 |
 
 下层不依赖上层，用例只调基础层。
@@ -35,4 +37,4 @@
 npm test          # vitest run，含本目录
 ```
 
-依赖：`@testing-library/react` + `@testing-library/user-event`（jsdom 里模拟真实点击），不起浏览器、不起服务端——Lite 是纯静态零请求，真浏览器那层要另立。
+依赖：`@testing-library/react` + `@testing-library/user-event`（jsdom 里模拟真实点击），不起浏览器、不起服务端；岗位页签请求 Provider `/positions`，测试由 `setup.ts` 用假响应拦截，真浏览器那层要另立。

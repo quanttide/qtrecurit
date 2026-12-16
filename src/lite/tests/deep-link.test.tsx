@@ -13,7 +13,7 @@ describe('深链与错链', () => {
 
     await u.clickBack()
     expect(u.url()).toBe('/')
-    expect(u.tabs()).toEqual(['考核', '我的'])
+    expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
   })
 
   it('直接打开评分压入页：正文在、返回在，返回落回考核台', async () => {
@@ -24,14 +24,14 @@ describe('深链与错链', () => {
 
     await u.clickBack()
     expect(u.url()).toBe('/')
-    expect(u.tabs()).toEqual(['考核', '我的'])
+    expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
   })
 
   it('直接打开我的页签页：页签在、没有返回键', () => {
     const u = openApp('/mine')
     u.see('尚未接入')
     u.see('查询凭证')
-    expect(u.tabs()).toEqual(['考核', '我的'])
+    expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
     expect(u.hasBack()).toBe(false)
   })
 
@@ -46,6 +46,6 @@ describe('深链与错链', () => {
     const u = openApp('/no-such-page')
     u.seeHeading('以真实创业环境为中心的招聘考核机制')
     expect(u.url()).toBe('/')
-    expect(u.tabs()).toEqual(['考核', '我的'])
+    expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
   })
 })

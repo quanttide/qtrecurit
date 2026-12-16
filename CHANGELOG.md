@@ -4,6 +4,7 @@
 
 ### Added
 
+- Lite 新增「岗位」页签（底部最左）：从 Provider `GET /positions` 读取在招岗位并按雇主分组；Site 岗位正本（补 `id`）经 `scripts/sync-provider-data.mjs` 同步到 Provider 种子（含 `duty` / `salary` 广告面字段，保留 `assessment` / `evidence`）并上传 `oss://qtrecurit-provider/qtrecurit/positions.json`，网关补 `/qtrecurit/positions` 两条路由
 - 招聘官网考核页改为三级漏斗（标准模式 / 众包模式 / 课堂模式），新增众包模式并将教学实习改称课堂模式，删除学员一级；`src/lite` 考核台同步
 
 - 新增 `src/lite` 求职者端（v0 静态考核台）：页签三页（考核台/评分/我的）与压入三页（考核过程/教学实习/投递材料），内容取自 site 考核页与报名页并由测试逐句比对；契约静态先行，暂不接服务端

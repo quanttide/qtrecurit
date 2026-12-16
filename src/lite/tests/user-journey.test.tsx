@@ -12,7 +12,7 @@ describe('候选人动线', () => {
     u.seeHeading('以真实创业环境为中心的招聘考核机制')
     u.seeHeading('三级漏斗')
     u.see('上一级不过，淘汰到下一级')
-    expect(u.tabs()).toEqual(['考核', '我的'])
+    expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
     expect(u.hasBack()).toBe(false)
     expect(u.headings().length).toBe(5)
 
@@ -31,7 +31,7 @@ describe('候选人动线', () => {
     // 返回：回到考核台，页签回来
     await u.clickBack()
     expect(u.url()).toBe('/')
-    expect(u.tabs()).toEqual(['考核', '我的'])
+    expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
 
     // 从考核台进评估标准与结果：评分不单独成页签，是考核流程的压入页；
     // 维度卡与 01–04 结构图分开展示，第四项是闸门
@@ -95,7 +95,7 @@ describe('考核台入口', () => {
 
       await u.clickBack()
       expect(u.url()).toBe('/')
-      expect(u.tabs()).toEqual(['考核', '我的'])
+      expect(u.tabs()).toEqual(['岗位', '考核', '我的'])
     })
   }
 })
