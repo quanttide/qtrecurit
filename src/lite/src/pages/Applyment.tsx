@@ -1,54 +1,13 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 
-// 申请页：考核模式选择表单。选模式 → 填基本信息与对应的工作计划书 → 生成报名邮件
-// 内容口径来自《报名方式》（applyment.md）与量潮招聘公告
+// 申请页：纯表单工具——选模式、填信息与工作计划书、生成报名邮件
+// 规则说明在 site，不在 Lite 重复；本页只保留字段标签、必要占位与校验提示
 
 type Mode = '' | '标准模式' | '众包模式' | '课堂模式'
 
 const DIRECTIONS = ['量潮数据', '量潮课堂', '量潮云', '量潮咨询'] as const
 
-const MODES: {
-  name: Exclude<Mode, ''>
-  tag: string
-  desc: ReactNode
-  points: string[]
-}[] = [
-  {
-    name: '标准模式',
-    tag: '难度最高',
-    desc: (
-      <>
-        对应「正式实习」。扮演 OPC（一人公司），从 <b>数据 / 课堂 / 云 / 咨询</b>{' '}
-        四选一，完成一次客户付费任务并收获好评。
-      </>
-    ),
-    points: [
-      '审议：公司代表大会 + 联盟代表大会 + 创始人',
-      '收益：独立完成全归你，需量潮支持则分成，最长 1 个月',
-    ],
-  },
-  {
-    name: '众包模式',
-    tag: '中等',
-    desc: (
-      <>
-        为量潮课堂班课做推广，按客户首购实付 <b>10%</b> 提成，累计满 100 元现金结算。
-      </>
-    ),
-    points: ['1 个有效推荐 → 实训基地面试资格', '10 个有效推荐 → 公司面试资格'],
-  },
-  {
-    name: '课堂模式',
-    tag: '入门',
-    desc: (
-      <>
-        在量潮课堂 Lite 任选一门标准课，学习并交付成果，<b>成果须含自己的创造</b>
-        。表现优异可过渡到正式实习。
-      </>
-    ),
-    points: ['审议：实训基地代表大会', '入口：lite.class.quanttide.com'],
-  },
-]
+const MODES: Exclude<Mode, ''>[] = ['标准模式', '众包模式', '课堂模式']
 
 interface FormState {
   name: string
@@ -126,19 +85,19 @@ function Applyment() {
 
   function generate() {
     const errors: string[] = []
-    if (!mode) errors.push('选择考核模式')
+    if (!mode) errors.push('考核模式')
     if (!v(form.name)) errors.push('姓名')
     if (!v(form.email)) errors.push('邮箱')
     if (mode === '标准模式') {
-      if (form.stdDirs.length === 0) errors.push('标准模式·方向')
+      if (form.stdDirs.length === 0) errors.push('方向')
       if (!v(form.stdWhat)) errors.push('想做什么')
     }
     if (mode === '众包模式') {
-      if (!v(form.crCourse)) errors.push('推广课程')
-      if (!v(form.crNum)) errors.push('预计推荐数')
+      if (!v(form.crCourse)) errors.push('推广的课程')
+      if (!v(form.crNum)) errors.push('预计有效推荐数量')
     }
     if (mode === '课堂模式') {
-      if (!v(form.clCourse)) errors.push('选择课程')
+      if (!v(form.clCourse)) errors.push('选择的课程')
       if (!v(form.clOut)) errors.push('交付成果')
     }
     if (errors.length > 0) {
@@ -182,15 +141,15 @@ function Applyment() {
 
   async function copyMail() {
     if (!generated) {
-      window.alert('请先点「生成邮件」')
+      window.alert('请先生成邮件')
       return
     }
     const text = `标题：${generated.subject}\n${generated.body}`
     try {
       await navigator.clipboard.writeText(text)
-      setOkMessage('✓ 已复制，去邮箱粘贴发送')
+      setOkMessage('✓ 已复制')
     } catch {
-      setOkMessage('复制失败，请手动选择内容复制')
+      setOkMessage('复制失败，请手动复制')
     }
   }
 
@@ -203,68 +162,32 @@ function Applyment() {
   }
 
   return (
-    <div className="applyPage">
-      <header className="applyHeader">
-        <h1>量潮招聘 · 考核模式选择</h1>
-        <p>三级漏斗：上一级不过，淘汰到下一级 · 难度从高到低</p>
-      </header>
+    <form
+      className="applyPage"
+      onSubmit={(event) => {
+        event.preventDefault()
+        generate()
+      }}
+    >
+      <h2 className="applyTitle">申请</h2>
 
       <section className="card">
-        <h2>
-          <span className="num">i</span>三级漏斗
-        </h2>
-        <div className="funnel">
-          <div className="fStep">
-            <b>① 正式考核</b> · 量潮科技正式实习
-            <span>
-              扮演合作伙伴 OPC，完成一次客户付费任务并获好评 → 三级代表大会与创始人审议
-            </span>
-          </div>
-          <div className="arrow">↓ 不过</div>
-          <div className="fStep">
-            <b>② 教学实习</b> · 量潮实训基地
-            <span>任选量潮课堂一门课，交付含自己创造的成果 → 实训基地代表大会审议</span>
-          </div>
-          <div className="arrow">↓ 不过</div>
-          <div className="fStep">
-            <b>③ 学员</b> · 量潮课堂
-            <span>自己能学会即免费；需课时教的为付费学员。能搞定/帮搞定客户即可加入</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="card">
-        <h2>
-          <span className="num">1</span>选择考核模式
-        </h2>
-        <div className="modes">
+        <label htmlFor="apply-mode">考核模式</label>
+        <select
+          id="apply-mode"
+          value={mode}
+          onChange={(event) => pickMode(event.target.value as Mode)}
+        >
+          <option value="">请选择</option>
           {MODES.map((item) => (
-            <button
-              type="button"
-              key={item.name}
-              className={`mode${mode === item.name ? ' on' : ''}`}
-              aria-pressed={mode === item.name}
-              onClick={() => pickMode(item.name)}
-            >
-              <span className="t">
-                <b>{item.name}</b>
-                <span className="tag">{item.tag}</span>
-              </span>
-              <span className="modeDesc">{item.desc}</span>
-              <ul>
-                {item.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </button>
+            <option key={item} value={item}>
+              {item}
+            </option>
           ))}
-        </div>
+        </select>
       </section>
 
       <section className="card">
-        <h2>
-          <span className="num">2</span>基本信息
-        </h2>
         <div className="row">
           <div>
             <label htmlFor="apply-name">
@@ -283,7 +206,7 @@ function Applyment() {
             </label>
             <input
               id="apply-email"
-              placeholder="与本人对应的字母邮箱"
+              placeholder="字母邮箱"
               value={form.email}
               onChange={(event) => setField('email', event.target.value)}
             />
@@ -294,7 +217,6 @@ function Applyment() {
             <label htmlFor="apply-school">学校 / 单位</label>
             <input
               id="apply-school"
-              placeholder="浙江理工大学"
               value={form.school}
               onChange={(event) => setField('school', event.target.value)}
             />
@@ -306,8 +228,8 @@ function Applyment() {
               value={form.itype}
               onChange={(event) => setField('itype', event.target.value)}
             >
-              <option value="正式实习">正式实习（能创造商业价值）</option>
-              <option value="教学实习">教学实习（职场体验/培养）</option>
+              <option value="正式实习">正式实习</option>
+              <option value="教学实习">教学实习</option>
             </select>
           </div>
         </div>
@@ -327,178 +249,142 @@ function Applyment() {
             </select>
           </div>
           <div>
-            <label htmlFor="apply-job">具体岗位（可选）</label>
+            <label htmlFor="apply-job">具体岗位</label>
             <input
               id="apply-job"
-              placeholder="如 全栈工程师 / 产品助理"
               value={form.job}
               onChange={(event) => setField('job', event.target.value)}
             />
           </div>
         </div>
-        <p className="hint">
-          不填实习类型默认按「正式实习」对待。自荐信需体现你对 AI 原生组织及自身角色的理解，不使用 AI 通用模板。
-        </p>
       </section>
 
-      <section className="card">
-        <h2>
-          <span className="num">3</span>工作计划书（按模式）
-        </h2>
-
-        {mode === '标准模式' && (
-          <div className="dyn show">
-            <h3>标准模式 · 课题方案</h3>
-            <div className="tip">可申请 1 次，最多迭代 3 次；通过后开始执行。</div>
-            <label>
-              选择方向 <span className="req">*</span>
-            </label>
-            <div className="chips">
-              {DIRECTIONS.map((direction) => (
-                <button
-                  type="button"
-                  key={direction}
-                  className={`chip${form.stdDirs.includes(direction) ? ' on' : ''}`}
-                  aria-pressed={form.stdDirs.includes(direction)}
-                  onClick={() => toggleDirection(direction)}
-                >
-                  {direction}
-                </button>
-              ))}
+      {mode === '标准模式' && (
+        <section className="card">
+          <div className="cardHead">工作计划书</div>
+          <label>方向</label>
+          <div className="chips">
+            {DIRECTIONS.map((direction) => (
+              <button
+                type="button"
+                key={direction}
+                className={`chip${form.stdDirs.includes(direction) ? ' on' : ''}`}
+                aria-pressed={form.stdDirs.includes(direction)}
+                onClick={() => toggleDirection(direction)}
+              >
+                {direction}
+              </button>
+            ))}
+          </div>
+          <label htmlFor="apply-std-what">
+            想做什么 <span className="req">*</span>
+          </label>
+          <textarea
+            id="apply-std-what"
+            value={form.stdWhat}
+            onChange={(event) => setField('stdWhat', event.target.value)}
+          />
+          <label htmlFor="apply-std-how">打算怎么做</label>
+          <textarea
+            id="apply-std-how"
+            value={form.stdHow}
+            onChange={(event) => setField('stdHow', event.target.value)}
+          />
+          <div className="row">
+            <div>
+              <label htmlFor="apply-std-sup">是否需要量潮支持</label>
+              <select
+                id="apply-std-sup"
+                value={form.stdSup}
+                onChange={(event) => setField('stdSup', event.target.value)}
+              >
+                <option>不需要，独立完成</option>
+                <option>需要，按约定分成</option>
+              </select>
             </div>
-            <label htmlFor="apply-std-what">
-              想做什么（客户付费任务）<span className="req">*</span>
-            </label>
-            <textarea
-              id="apply-std-what"
-              placeholder="要完成的付费任务、目标客户"
-              value={form.stdWhat}
-              onChange={(event) => setField('stdWhat', event.target.value)}
-            />
-            <label htmlFor="apply-std-how">打算怎么做</label>
-            <textarea
-              id="apply-std-how"
-              placeholder="路径、交付方式、时间节点"
-              value={form.stdHow}
-              onChange={(event) => setField('stdHow', event.target.value)}
-            />
-            <div className="row">
-              <div>
-                <label htmlFor="apply-std-sup">是否需要量潮支持</label>
-                <select
-                  id="apply-std-sup"
-                  value={form.stdSup}
-                  onChange={(event) => setField('stdSup', event.target.value)}
-                >
-                  <option>不需要，独立完成</option>
-                  <option>需要，按约定分成</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="apply-std-split">分成安排</label>
-                <input
-                  id="apply-std-split"
-                  placeholder="如 独立全得 / 协商分成"
-                  value={form.stdSplit}
-                  onChange={(event) => setField('stdSplit', event.target.value)}
-                />
-              </div>
+            <div>
+              <label htmlFor="apply-std-split">分成安排</label>
+              <input
+                id="apply-std-split"
+                value={form.stdSplit}
+                onChange={(event) => setField('stdSplit', event.target.value)}
+              />
             </div>
           </div>
-        )}
+        </section>
+      )}
 
-        {mode === '众包模式' && (
-          <div className="dyn show">
-            <h3>众包模式 · 推广计划</h3>
-            <label htmlFor="apply-cr-course">
-              推广的课程 <span className="req">*</span>
-            </label>
-            <input
-              id="apply-cr-course"
-              placeholder="要推广的量潮课堂课程"
-              value={form.crCourse}
-              onChange={(event) => setField('crCourse', event.target.value)}
-            />
-            <label htmlFor="apply-cr-cust">目标客户</label>
-            <input
-              id="apply-cr-cust"
-              placeholder="面向谁"
-              value={form.crCust}
-              onChange={(event) => setField('crCust', event.target.value)}
-            />
-            <label htmlFor="apply-cr-ch">获客渠道</label>
-            <input
-              id="apply-cr-ch"
-              placeholder="社群 / 内容平台 / 人脉等"
-              value={form.crCh}
-              onChange={(event) => setField('crCh', event.target.value)}
-            />
-            <label htmlFor="apply-cr-num">
-              预计有效推荐数量 <span className="req">*</span>
-            </label>
-            <input
-              id="apply-cr-num"
-              placeholder="如 3（≥1 得基地面试，≥10 得公司面试）"
-              value={form.crNum}
-              onChange={(event) => setField('crNum', event.target.value)}
-            />
-          </div>
-        )}
+      {mode === '众包模式' && (
+        <section className="card">
+          <div className="cardHead">工作计划书</div>
+          <label htmlFor="apply-cr-course">
+            推广的课程 <span className="req">*</span>
+          </label>
+          <input
+            id="apply-cr-course"
+            value={form.crCourse}
+            onChange={(event) => setField('crCourse', event.target.value)}
+          />
+          <label htmlFor="apply-cr-cust">目标客户</label>
+          <input
+            id="apply-cr-cust"
+            value={form.crCust}
+            onChange={(event) => setField('crCust', event.target.value)}
+          />
+          <label htmlFor="apply-cr-ch">获客渠道</label>
+          <input
+            id="apply-cr-ch"
+            value={form.crCh}
+            onChange={(event) => setField('crCh', event.target.value)}
+          />
+          <label htmlFor="apply-cr-num">
+            预计有效推荐数量 <span className="req">*</span>
+          </label>
+          <input
+            id="apply-cr-num"
+            value={form.crNum}
+            onChange={(event) => setField('crNum', event.target.value)}
+          />
+        </section>
+      )}
 
-        {mode === '课堂模式' && (
-          <div className="dyn show">
-            <h3>课堂模式 · 学习计划</h3>
-            <div className="tip">成果必须包含自己的创造。Lite：lite.class.quanttide.com</div>
-            <label htmlFor="apply-cl-course">
-              选择的课程 <span className="req">*</span>
-            </label>
-            <input
-              id="apply-cl-course"
-              placeholder="Lite 标准课程名"
-              value={form.clCourse}
-              onChange={(event) => setField('clCourse', event.target.value)}
-            />
-            <label htmlFor="apply-cl-plan">学习计划</label>
-            <textarea
-              id="apply-cl-plan"
-              placeholder="节奏、每周产出"
-              value={form.clPlan}
-              onChange={(event) => setField('clPlan', event.target.value)}
-            />
-            <label htmlFor="apply-cl-out">
-              交付成果（含自己的创造）<span className="req">*</span>
-            </label>
-            <textarea
-              id="apply-cl-out"
-              placeholder="要交付什么、创造点在哪"
-              value={form.clOut}
-              onChange={(event) => setField('clOut', event.target.value)}
-            />
-            <label htmlFor="apply-cl-time">完成时间</label>
-            <input
-              id="apply-cl-time"
-              placeholder="如 4 周内"
-              value={form.clTime}
-              onChange={(event) => setField('clTime', event.target.value)}
-            />
-          </div>
-        )}
-
-        {!mode && (
-          <div className="dyn show">
-            <p className="dynEmpty">
-              ↑ 先在第 1 步选择一种考核模式，这里会显示对应的填写项。
-            </p>
-          </div>
-        )}
-      </section>
+      {mode === '课堂模式' && (
+        <section className="card">
+          <div className="cardHead">工作计划书</div>
+          <label htmlFor="apply-cl-course">
+            选择的课程 <span className="req">*</span>
+          </label>
+          <input
+            id="apply-cl-course"
+            value={form.clCourse}
+            onChange={(event) => setField('clCourse', event.target.value)}
+          />
+          <label htmlFor="apply-cl-plan">学习计划</label>
+          <textarea
+            id="apply-cl-plan"
+            value={form.clPlan}
+            onChange={(event) => setField('clPlan', event.target.value)}
+          />
+          <label htmlFor="apply-cl-out">
+            交付成果 <span className="req">*</span>
+          </label>
+          <textarea
+            id="apply-cl-out"
+            value={form.clOut}
+            onChange={(event) => setField('clOut', event.target.value)}
+          />
+          <label htmlFor="apply-cl-time">完成时间</label>
+          <input
+            id="apply-cl-time"
+            value={form.clTime}
+            onChange={(event) => setField('clTime', event.target.value)}
+          />
+        </section>
+      )}
 
       <section className="card">
-        <h2>
-          <span className="num">4</span>生成报名邮件
-        </h2>
         <div className="btns">
-          <button type="button" className="b1" onClick={generate}>
+          <button type="submit" className="b1">
             生成邮件
           </button>
           <button type="button" className="b2" onClick={() => void copyMail()}>
@@ -520,17 +406,11 @@ function Applyment() {
         <section className="out" ref={outRef}>
           <h3>邮件标题</h3>
           <pre>{generated.subject}</pre>
-          <h3 className="outTo">收件人：recurit@quanttide.cn（考核课题另发 hr@quanttide.com）</h3>
+          <h3 className="outTo">收件人：recurit@quanttide.cn</h3>
           <pre>{generated.body}</pre>
         </section>
       )}
-
-      <p className="foot">
-        来源：recurit.quanttide.com 考核说明与量潮招聘公告
-        <br />
-        投递要求：标题「模式+姓名」，附件含简历、自荐信、工作计划书各一份
-      </p>
-    </div>
+    </form>
   )
 }
 

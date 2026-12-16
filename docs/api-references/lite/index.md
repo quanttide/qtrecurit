@@ -2,7 +2,7 @@
 
 Lite 是量潮招聘的求职者端：微信式外壳，底部两个页签「申请 / 我的」。可直接网页打开，不需要安装，也不需要注册账号。
 
-- 申请页：考核模式选择表单（生成报名邮件），见 [applyment.md](applyment.md)
+- 申请页：纯表单工具（选模式、填信息、生成报名邮件），见 [applyment.md](applyment.md)
 - 我的：档案服务状态卡（本页描述当前状态）
 
 地址：[lite.recurit.quanttide.com](https://lite.recurit.quanttide.com)
