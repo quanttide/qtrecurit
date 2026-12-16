@@ -28,6 +28,10 @@ type Candidate struct {
 	// Track 是序列轨道：T0/T1/T2 序列，A/B 双轨。
 	Track string `json:"track"`
 
+	// Position 是候选人当前的目标岗位 id（positions 集合的键）。
+	// 空表示未定岗；普通更新随整条替换。
+	Position string `json:"position,omitempty"`
+
 	// Records 是评估记录与信任记录的统一承载（同构契约）。
 	Records []Record `json:"records"`
 

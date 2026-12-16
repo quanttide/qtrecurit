@@ -1,11 +1,21 @@
 # CHANGELOG
 
+## [未发布]
+
+### 新增
+
+- 岗位只读 API：`GET /positions`、`GET /positions/{id}`——岗位是证据的记账单位，定义考核路径映射（`assessment.mode/direction/sections`）与证据要求清单（`evidence`，按 `Record.type` 对候选人记录，Provider 不判匹配）；种子 `src/provider/seed/positions.json` 为正本，17 个岗位已入库，`assessment` 与 `evidence` 待明确项留空不放假数据
+- 候选人档案新增 `position` 字段（目标岗位 id，可空，`PUT` 整条替换）
+- `GET /candidates` 支持 `?position=` 按目标岗位过滤（Studio 按岗位看候选人），无命中返回空数组
+- `/healthz` 返回 `version`：Dockerfile `ARG VERSION` + 部署 workflow 传镜像 tag，构建时经 ldflags 注入，发布验收回读比对即可确认新版本生效
+- 种子守卫测试：positions/assessments 正本的键名、契约形状与考核小节引用（种子手维护，改坏了发布前拦住）
+- 契约测试：岗位契约形状（空 evidence 保持 `[]`、空 assessment 保持 `{}`）、候选人目标岗位创建携带与整条替换清空
+- `docs/api-references/provider.md` 补岗位契约与匹配语义；验收规则与 README 同步 `/positions` 路由
+
 ## [0.1.0-beta.1] - 2026-12-16
 
 ### Changed
 - 阶段晋级：alpha.3 → beta.1，v0.1 功能面冻结（考评标准只读 API、候选人档案 API、查询凭证生命周期），进入外部验证阶段
-
-## [未发布]
 
 ## [0.1.0-alpha.3] - 2026-12-16
 

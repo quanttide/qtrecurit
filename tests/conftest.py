@@ -26,6 +26,7 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 PROVIDER_DIR = ROOT / "src" / "provider"
 SEED_FILE = PROVIDER_DIR / "seed" / "assessments.json"
+POSITIONS_SEED_FILE = PROVIDER_DIR / "seed" / "positions.json"
 LITE_ASSESSMENT_DIR = ROOT / "src" / "lite" / "data" / "assessment"
 STUDIO_ASSESSMENT_DIR = ROOT / "src" / "studio" / "assets" / "assessment"
 
@@ -146,6 +147,7 @@ def provider_factory(provider_binary, fake_auth, tmp_path):
         store_dir = tmp_path / f"store-{index}"
         store_dir.mkdir()
         shutil.copy(SEED_FILE, store_dir / "assessments.json")
+        shutil.copy(POSITIONS_SEED_FILE, store_dir / "positions.json")
 
         port = _free_port()
         env = os.environ.copy()

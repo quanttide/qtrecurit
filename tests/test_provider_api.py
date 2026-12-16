@@ -14,7 +14,10 @@ def admin_headers() -> dict:
 def test_healthz(provider):
     resp = requests.get(f"{provider}/healthz", timeout=10)
     assert resp.status_code == 200
-    assert resp.json() == {"status": "ok"}
+    body = resp.json()
+    assert body["status"] == "ok"
+    # version 与镜像 tag 同源（本地构建默认 dev 之外的占位），发布验收据此确认新版本生效
+    assert isinstance(body.get("version"), str) and body["version"]
 
 
 def test_assessments_public(provider):
@@ -163,6 +166,34 @@ def test_candidate_full_lifecycle(provider):
     assert resp.status_code == 404
 
 
+def test_candidates_filter_by_position(provider):
+    """列表按目标岗位过滤：命中、无命中空数组（过滤是查询不是匹配）。"""
+    for name, position in (("甲", "data-engineer"), ("乙", "architect")):
+        resp = requests.post(
+            f"{provider}/candidates",
+            headers=admin_headers(),
+            json={"name": name, "position": position},
+            timeout=10,
+        )
+        assert resp.status_code == 201
+
+    resp = requests.get(
+        f"{provider}/candidates?position=data-engineer",
+        headers=admin_headers(),
+        timeout=10,
+    )
+    assert resp.status_code == 200
+    assert [c["name"] for c in resp.json()] == ["甲"]
+
+    resp = requests.get(
+        f"{provider}/candidates?position=no-such",
+        headers=admin_headers(),
+        timeout=10,
+    )
+    assert resp.status_code == 200
+    assert resp.json() == []
+
+
 def test_query_token_expired(provider_factory):
     """查询凭证过期：自查询返回 401 QUERY_TOKEN_EXPIRED。"""
     provider = provider_factory(query_token_ttl="1s")
@@ -190,6 +221,55 @@ def test_readonly_empty_lists_and_not_found(provider):
     assert requests.get(f"{provider}/criteria", timeout=10).json() == []
     resp = requests.get(f"{provider}/assessments/no-such-section", timeout=10)
     assert resp.status_code == 404
+
+
+def test_positions_contract(provider):
+    """岗位只读：列表 + 详情 + 404；证据要求与考核映射的契约形状。"""
+    resp = requests.get(f"{provider}/positions", timeout=10)
+    assert resp.status_code == 200
+    positions = resp.json()
+    assert positions, "种子应至少有一个岗位"
+    for p in positions:
+        assert p["id"] and p["name"] and p["employer"]
+        assert isinstance(p["assessment"], dict)
+        assert isinstance(p["evidence"], list)
+
+    first = positions[0]
+    detail = requests.get(f"{provider}/positions/{first['id']}", timeout=10)
+    assert detail.status_code == 200
+    assert detail.json() == first
+
+    resp = requests.get(f"{provider}/positions/no-such-position", timeout=10)
+    assert resp.status_code == 404
+
+
+def test_candidate_position_roundtrip(provider):
+    """候选人目标岗位：创建携带 position，/me 可见；整条替换可清空。"""
+    resp = requests.post(
+        f"{provider}/candidates",
+        headers=admin_headers(),
+        json={"name": "王五", "position": "data-engineer"},
+        timeout=10,
+    )
+    assert resp.status_code == 201
+    cand = resp.json()
+    assert cand["position"] == "data-engineer"
+
+    me = requests.get(
+        f"{provider}/me",
+        headers={"Authorization": f"Bearer {cand['query_token']}"},
+        timeout=10,
+    ).json()
+    assert me["position"] == "data-engineer"
+
+    resp = requests.put(
+        f"{provider}/candidates/{cand['id']}",
+        headers=admin_headers(),
+        json={"name": "王五"},
+        timeout=10,
+    )
+    assert resp.status_code == 200
+    assert "position" not in resp.json()
 
 
 def test_admin_auth(provider, fake_auth):

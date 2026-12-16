@@ -1,0 +1,157 @@
+{
+  "records": {
+    "admin-manager": {
+      "id": "admin-manager",
+      "name": "行政经理",
+      "employer": "qttech",
+      "employment": "实习",
+      "category": "职能类",
+      "assessment": {},
+      "evidence": []
+    },
+    "architect": {
+      "id": "architect",
+      "name": "架构师",
+      "employer": "qttech",
+      "employment": "实习",
+      "category": "技术类",
+      "assessment": {},
+      "evidence": []
+    },
+    "brand-assistant": {
+      "id": "brand-assistant",
+      "name": "品牌助理",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "市场类",
+      "assessment": {},
+      "evidence": []
+    },
+    "business-assistant": {
+      "id": "business-assistant",
+      "name": "商务助理",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "市场类",
+      "assessment": {},
+      "evidence": []
+    },
+    "customer-assistant": {
+      "id": "customer-assistant",
+      "name": "客户助理",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "市场类",
+      "assessment": {},
+      "evidence": []
+    },
+    "data-engineer": {
+      "id": "data-engineer",
+      "name": "数据工程师",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "技术类",
+      "assessment": {},
+      "evidence": []
+    },
+    "executive-assistant": {
+      "id": "executive-assistant",
+      "name": "执行助理",
+      "employer": "qttech",
+      "employment": "实习",
+      "category": "管理类",
+      "assessment": {},
+      "evidence": []
+    },
+    "finance-assistant": {
+      "id": "finance-assistant",
+      "name": "财务助理",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "职能类",
+      "assessment": {},
+      "evidence": []
+    },
+    "fullstack-engineer": {
+      "id": "fullstack-engineer",
+      "name": "全栈工程师",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "技术类",
+      "assessment": {},
+      "evidence": []
+    },
+    "hr-assistant": {
+      "id": "hr-assistant",
+      "name": "人事助理",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "职能类",
+      "assessment": {},
+      "evidence": []
+    },
+    "legal-assistant": {
+      "id": "legal-assistant",
+      "name": "法务助理",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "职能类",
+      "assessment": {},
+      "evidence": []
+    },
+    "marketing-assistant": {
+      "id": "marketing-assistant",
+      "name": "营销助理",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "市场类",
+      "assessment": {},
+      "evidence": []
+    },
+    "marketing-manager": {
+      "id": "marketing-manager",
+      "name": "市场经理",
+      "employer": "qttech",
+      "employment": "实习",
+      "category": "市场类",
+      "assessment": {},
+      "evidence": []
+    },
+    "office-admin-assistant": {
+      "id": "office-admin-assistant",
+      "name": "行政助理",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "职能类",
+      "assessment": {},
+      "evidence": []
+    },
+    "pr-assistant": {
+      "id": "pr-assistant",
+      "name": "公关助理",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "市场类",
+      "assessment": {},
+      "evidence": []
+    },
+    "product-assistant": {
+      "id": "product-assistant",
+      "name": "产品助理",
+      "employer": "qtacademy",
+      "employment": "实习",
+      "category": "产品类",
+      "assessment": {},
+      "evidence": []
+    },
+    "product-manager": {
+      "id": "product-manager",
+      "name": "产品经理",
+      "employer": "qttech",
+      "employment": "实习",
+      "category": "产品类",
+      "assessment": {},
+      "evidence": []
+    }
+  }
+}

@@ -97,6 +97,57 @@ func TestCriteriaFieldsAlignWithSeedData(t *testing.T) {
 
 }
 
+// TestPositionContract 验证岗位契约：证据要求与考核映射的字段形状——
+// record_types 与 gate:true 保留，未定稿的映射字段省略，空 description 不输出。
+func TestPositionContract(t *testing.T) {
+	position := Position{
+		ID:       "data-engineer",
+		Name:     "数据工程师",
+		Employer: "qtacademy",
+		Assessment: PositionAssessment{
+			Mode:      "标准",
+			Direction: "数据",
+			Sections:  []string{"tiers", "process", "scoring"},
+		},
+		Evidence: []EvidenceRequirement{
+			{ID: "paid-task", Title: "客户付费任务", RecordTypes: []string{"考核沉淀"}, Gate: true},
+		},
+	}
+	data, err := json.Marshal(position)
+	if err != nil {
+		t.Fatalf("marshal position: %v", err)
+	}
+	var decoded map[string]any
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatalf("unmarshal position: %v", err)
+	}
+	if decoded["id"] != "data-engineer" || decoded["employer"] != "qtacademy" {
+		t.Errorf("scalar fields mismatch: %v", decoded)
+	}
+	assessment, ok := decoded["assessment"].(map[string]any)
+	if !ok {
+		t.Fatalf("assessment must be an object, got %v", decoded["assessment"])
+	}
+	if assessment["mode"] != "标准" || assessment["direction"] != "数据" {
+		t.Errorf("assessment mismatch: %v", assessment)
+	}
+	sections, _ := assessment["sections"].([]any)
+	if len(sections) != 3 {
+		t.Errorf("sections mismatch: %v", sections)
+	}
+	evidence, _ := decoded["evidence"].([]any)
+	if len(evidence) != 1 {
+		t.Fatalf("evidence mismatch: %v", decoded["evidence"])
+	}
+	req := evidence[0].(map[string]any)
+	if req["gate"] != true {
+		t.Errorf("gate:true must survive, got %v", req["gate"])
+	}
+	if _, ok := req["description"]; ok {
+		t.Errorf("empty description must be omitted")
+	}
+}
+
 // TestSectionContract 验证考核说明小节契约与 Lite 的 Section 形状一致：
 // 每个块只输出本 kind 用到的字段，ordered:false 也必须保留。
 func TestSectionContract(t *testing.T) {

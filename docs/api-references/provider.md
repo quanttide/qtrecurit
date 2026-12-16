@@ -1,6 +1,6 @@
 # Provider API 参考
 
-qtrecurit provider 的 HTTP 接口清单。Provider 是招聘系统的数据面：内部写入考评数据（评估记录 + 信任记录），候选人凭查询凭证自查询。实现位于 `src/provider`，路由组装见 `src/provider/internal/api/router.go`；验收规则见 `docs/dev-guide/provider.md`。
+qtrecurit provider 的 HTTP 接口清单。Provider 是招聘系统的数据面：内部写入考评数据（评估记录 + 信任记录），候选人凭查询凭证自查询；岗位定义认什么证据，证据按岗位积累。实现位于 `src/provider`，路由组装见 `src/provider/internal/api/router.go`；验收规则见 `docs/dev-guide/provider.md`。
 
 ## 基址
 
@@ -16,7 +16,7 @@ qtrecurit provider 的 HTTP 接口清单。Provider 是招聘系统的数据面�
 - 请求体与响应体都是 JSON；错误只有一种形状：
 
 ```json
-{"error": {"code": "not_found", "message": "record not found"}}
+{"error": {"code": "NOT_FOUND", "message": "record not found"}}
 ```
 
 - 状态码：`200` 成功、`201` 新建、`204` 删除成功、`400` 参数非法、`401` 未认证、`403` 无权限、`404` 资源不存在、`405` 方法不允许、`500` 服务端错误、`502` 身份云不可用。
@@ -94,6 +94,55 @@ GET /assessments/{id}
 
 `id` 即 `section.name`（如 `tiers`、`scoring`）。返回单个 `Section`；不存在返回 `404`。
 
+## 岗位（只读）
+
+岗位是证据的记账单位：招聘门户（site）讲清楚的是广告面（职责、薪酬、报名方式），Provider 承载的是证据目标面——这个岗位走哪条考核路径、认什么证据。候选人档案按 `position` 挂目标岗位，证据按岗位积累。
+
+### 岗位契约
+
+```ts
+Position {
+  id, name, employer,
+  employment?, category?,
+  assessment: { mode?, direction?, sections? },
+  evidence: EvidenceRequirement[]
+}
+EvidenceRequirement { id, title, description?, record_types, gate? }
+```
+
+| 字段 | 说明 |
+|---|---|
+| `id` | 语义键（如 `data-engineer`），兼种子键与路由 id |
+| `name` | 岗位名 |
+| `employer` | 雇主 id（招聘门户 employers 的键：`qttech` / `qtacademy`） |
+| `employment` | 用工类型（全职 / 实习 / 兼职），广告面字段 |
+| `category` | 岗位类别（技术类 / 产品类 / 市场类 / 职能类 / 管理类 / 科研类），广告面字段 |
+| `assessment.mode` | 三级漏斗模式（标准 / 众包 / 课堂，见考核说明 `tiers` 小节）；映射未定稿时为空 |
+| `assessment.direction` | 标准模式的考核方向（数据 / 课堂 / 云 / 咨询，即考核题目四方向）；映射未定稿时为空 |
+| `assessment.sections` | 该岗位要看的考核说明小节（`assessments` 的 `name` 子集） |
+| `evidence` | 证据要求清单：这个岗位认什么证据；空数组表示尚未定义 |
+
+| 证据要求字段 | 说明 |
+|---|---|
+| `id` | 证据类型键（如 `paid-task`） |
+| `title` | 证据名（如 客户付费任务） |
+| `description` | 补充说明 |
+| `record_types` | 认哪些 `Record.type`：候选人 `records` 中 type 命中即视为该要求的证据实例 |
+| `gate` | 闸门证据：缺失即不适配该岗位（与评分规则第四项同语义） |
+
+### 匹配语义
+
+Provider 只存契约、不做匹配判断：岗位的证据要求（要求清单）与候选人 `records`（证据实例）按 `Record.type` 对上，匹配归消费端——Lite 呈现「我有什么 / 还缺什么」，Studio 呈现「该岗位证据齐不齐」。证据实例可跨岗位复用，不被岗位切碎。
+
+### 列表与详情
+
+```http
+GET /positions
+GET /positions/{id}
+```
+
+返回 `Position[]` / 单个 `Position`；`id` 即种子键；不存在返回 `404`。正本是 `src/provider/seed/positions.json`（`{"records": {…}}`，手维护）：岗位清单与雇主归属已定，`assessment` 映射与 `evidence` 清单为待明确项、留空不放假数据；广告正文（职责、薪酬）暂留招聘门户，门户转读本 API 时并入契约。线上数据桶：`oss://qtrecurit-provider/qtrecurit/positions.json`（与考核种子同桶，改内容 = 传对象，不发版本）。
+
 ## 政策与筛选标准（只读）
 
 | 端点 | 返回 |
@@ -124,6 +173,7 @@ GET /assessments/{id}
 | `query_token_revoked_at` | string | 凭证撤销时间（RFC 3339）；空表示未撤销 |
 | `level` | string | 考核分层 |
 | `track` | string | 序列轨道 |
+| `position` | string | 目标岗位 id（`positions` 的键）；空表示未定岗；`PUT` 整条替换 |
 | `records` | `Record[]` | 评估记录与信任记录同构 |
 | `created_at` / `updated_at` | string | RFC 3339 时间戳 |
 
@@ -132,11 +182,11 @@ GET /assessments/{id}
 ### 列表（内部）
 
 ```http
-GET /candidates
+GET /candidates?position={id}
 Authorization: Bearer <admin access_token>
 ```
 
-返回 `Candidate[]`。
+返回 `Candidate[]`；可选 `?position=` 按目标岗位过滤（Studio 按岗位看候选人），无命中返回空数组。
 
 ### 创建（内部）
 
@@ -151,6 +201,7 @@ Content-Type: application/json
   "name": "张三",
   "level": "实训生",
   "track": "T0-A",
+  "position": "data-engineer",
   "records": [
     {"type": "问卷分析", "title": "责任心问卷", "description": "结构化问卷分析结果", "date": "2026-08-01", "source": "CLI 采集", "status": "done"}
   ]
@@ -201,7 +252,7 @@ Authorization: Bearer <query_token>
 GET /healthz
 ```
 
-返回 `{"status":"ok"}`，无需认证。
+返回 `{"status":"ok","version":"<镜像 tag>"}`，无需认证。`version` 由构建注入（Dockerfile `ARG VERSION` ← 部署 workflow 传镜像 tag），发布验收回读比对即可确认新版本已生效。
 
 ## 网关路由
 
@@ -214,6 +265,8 @@ GET /healthz
 | `GET /qtrecurit/criteria/{id}` | `/criteria/{id}` |
 | `GET /qtrecurit/assessments` | `/assessments` |
 | `GET /qtrecurit/assessments/{id}` | `/assessments/{id}` |
+| `GET /qtrecurit/positions` | `/positions` |
+| `GET /qtrecurit/positions/{id}` | `/positions/{id}` |
 | `GET /qtrecurit/candidates` | `/candidates` |
 | `POST /qtrecurit/candidates` | `/candidates` |
 | `GET /qtrecurit/candidates/{id}` | `/candidates/{id}` |

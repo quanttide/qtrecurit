@@ -41,6 +41,16 @@ func (h *CandidateHandler) ListCandidates(w http.ResponseWriter, r *http.Request
 		WriteError(w, "INTERNAL_ERROR", "failed to parse candidates", http.StatusInternalServerError)
 		return
 	}
+	// 按目标岗位过滤：Studio 按岗位看「谁在这条跑道上」；过滤是查询不是匹配，空结果返回 []
+	if position := r.URL.Query().Get("position"); position != "" {
+		filtered := make([]model.Candidate, 0, len(candidates))
+		for _, cand := range candidates {
+			if cand.Position == position {
+				filtered = append(filtered, cand)
+			}
+		}
+		candidates = filtered
+	}
 	WriteJSON(w, candidates, http.StatusOK)
 }
 

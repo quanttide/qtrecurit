@@ -95,6 +95,9 @@ jobs:
           # FC 3.0 的镜像优化器不认 unknown/unknown 平台字段，必须关掉 attestation
           provenance: false
           sbom: false
+          # 版本注入二进制：/healthz 的 version 与镜像 tag 同源，发布验收回读比对
+          build-args: |
+            VERSION=${{ steps.image.outputs.tag }}
           tags: ${{ secrets.ALIYUN_ACR_REGISTRY }}/${{ env.ACR_NAMESPACE }}/${{ env.PROVIDER_IMAGE }}:${{ steps.image.outputs.tag }}
 
   deploy:
@@ -150,7 +153,8 @@ jobs:
         working-directory: manifests/terraform
         run: terraform apply -input=false -no-color tfplan
 
-      # 回读：FC 换镜像有排水期，给足轮询窗口
+      # 回读：FC 换镜像有排水期，给足轮询窗口；healthz 的 version 与镜像 tag 同源，
+      # 据此确认新版本已生效
       - name: Read back
         working-directory: manifests/terraform
         run: |

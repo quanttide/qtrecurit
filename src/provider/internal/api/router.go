@@ -24,6 +24,7 @@ func NewRouter(st store.Store, opts Options) http.Handler {
 	policyHandler := NewPolicyHandler(st)
 	criterionHandler := NewCriterionHandler(st)
 	assessmentHandler := NewAssessmentHandler(st)
+	positionHandler := NewPositionHandler(st)
 	queryTokenTTL := opts.QueryTokenTTL
 	if queryTokenTTL <= 0 {
 		queryTokenTTL = 90 * 24 * time.Hour
@@ -40,6 +41,10 @@ func NewRouter(st store.Store, opts Options) http.Handler {
 	mux.HandleFunc("GET /criteria/{id}", criterionHandler.GetCriterion)
 	mux.HandleFunc("GET /assessments", assessmentHandler.ListAssessments)
 	mux.HandleFunc("GET /assessments/{id}", assessmentHandler.GetAssessment)
+
+	// 岗位只读 API（证据目标面：走哪条考核路径、认什么证据）
+	mux.HandleFunc("GET /positions", positionHandler.ListPositions)
+	mux.HandleFunc("GET /positions/{id}", positionHandler.GetPosition)
 
 	// 候选人档案 API：内部写入经 qtcloud-auth 核对 role=admin；自查询凭候选人查询凭证
 	mux.HandleFunc("GET /candidates", requireAdmin(opts.Auth, candidateHandler.ListCandidates))

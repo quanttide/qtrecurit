@@ -110,6 +110,9 @@ func TestHealth(t *testing.T) {
 	if v["status"] != "ok" {
 		t.Errorf("status field: got %v, want ok", v["status"])
 	}
+	if s, _ := v["version"].(string); s == "" {
+		t.Errorf("version must be reported, got %v", v["version"])
+	}
 }
 
 // --- 考评准则只读 API ---
@@ -120,6 +123,7 @@ func TestCriteria_EmptyLists(t *testing.T) {
 		"/policies",
 		"/criteria",
 		"/assessments",
+		"/positions",
 	} {
 		resp, err := http.Get(srv.URL + path)
 		if err != nil {
@@ -152,6 +156,70 @@ func TestCriteria_WriteNotAllowed(t *testing.T) {
 	resp, _ := doJSON(t, "POST", srv.URL+"/policies", `{"title":"x"}`)
 	if resp.StatusCode != http.StatusMethodNotAllowed {
 		t.Errorf("status: got %d, want 405", resp.StatusCode)
+	}
+}
+
+// TestPositions_Contract 验证岗位契约：证据要求与考核映射的字段形状——
+// gate:true 与 record_types 保留，空 evidence 保持 []（不是 null），空 assessment 映射不输出字段。
+func TestPositions_Contract(t *testing.T) {
+	seed := `{"records":{
+		"data-engineer":{"id":"data-engineer","name":"数据工程师","employer":"qtacademy","employment":"实习","category":"技术类","assessment":{},"evidence":[
+			{"id":"paid-task","title":"客户付费任务","record_types":["考核沉淀"],"gate":true},
+			{"id":"client-review","title":"客户好评","record_types":["历史行为"]}
+		]},
+		"architect":{"id":"architect","name":"架构师","employer":"qttech","assessment":{},"evidence":[]}
+	}}`
+	srv := newTestServerWithOptions(t, Options{}, map[string]string{"positions.json": seed})
+
+	resp, err := http.Get(srv.URL + "/positions")
+	if err != nil {
+		t.Fatalf("get positions: %v", err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status: got %d, want 200", resp.StatusCode)
+	}
+	var positions []map[string]any
+	if err := json.Unmarshal(body, &positions); err != nil {
+		t.Fatalf("parse positions: %v (%s)", err, body)
+	}
+	if len(positions) != 2 {
+		t.Fatalf("got %d positions, want 2", len(positions))
+	}
+
+	resp, v := doJSON(t, "GET", srv.URL+"/positions/data-engineer", "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("get position status: got %d, want 200", resp.StatusCode)
+	}
+	if v["employer"] != "qtacademy" {
+		t.Errorf("employer = %v, want qtacademy", v["employer"])
+	}
+	evidence, _ := v["evidence"].([]any)
+	if len(evidence) != 2 {
+		t.Fatalf("evidence: got %d, want 2", len(evidence))
+	}
+	gate := evidence[0].(map[string]any)
+	if gate["gate"] != true {
+		t.Errorf("gate:true must survive round-trip, got %v", gate["gate"])
+	}
+	types, _ := gate["record_types"].([]any)
+	if len(types) != 1 || types[0] != "考核沉淀" {
+		t.Errorf("record_types mismatch: %v", types)
+	}
+
+	// 待明确项的形状：空 evidence 保持 []，空 assessment 保持 {}
+	resp, v = doJSON(t, "GET", srv.URL+"/positions/architect", "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("get architect status: got %d, want 200", resp.StatusCode)
+	}
+	evidence, ok := v["evidence"].([]any)
+	if !ok || len(evidence) != 0 {
+		t.Errorf("empty evidence must stay [], got %v", v["evidence"])
+	}
+	assessment, ok := v["assessment"].(map[string]any)
+	if !ok || len(assessment) != 0 {
+		t.Errorf("empty assessment must stay {}, got %v", v["assessment"])
 	}
 }
 
@@ -273,6 +341,80 @@ func TestCandidate_CreateAndQuery(t *testing.T) {
 	resp, _ = doJSON(t, "GET", srv.URL+"/candidates/"+id, "")
 	if resp.StatusCode != http.StatusUnauthorized {
 		t.Errorf("no token status: got %d, want 401", resp.StatusCode)
+	}
+}
+
+// TestCandidate_PositionField 验证目标岗位字段：创建携带、/me 可见、整条替换可清空。
+func TestCandidate_PositionField(t *testing.T) {
+	srv := newTestServer(t)
+	resp, v := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"王五","position":"data-engineer"}`)
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("create: got %d, want 201", resp.StatusCode)
+	}
+	if v["position"] != "data-engineer" {
+		t.Errorf("position = %v, want data-engineer", v["position"])
+	}
+	id := v["id"].(string)
+	token := v["query_token"].(string)
+
+	resp, v = doJSONHeader(t, "GET", srv.URL+"/me", "Authorization", "Bearer "+token, "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("me: got %d, want 200", resp.StatusCode)
+	}
+	if v["position"] != "data-engineer" {
+		t.Errorf("me position = %v, want data-engineer", v["position"])
+	}
+
+	// 整条替换：不带 position 即清空目标岗位
+	resp, v = doJSONAdmin(t, "PUT", srv.URL+"/candidates/"+id, `{"name":"王五"}`)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("update: got %d, want 200", resp.StatusCode)
+	}
+	if _, ok := v["position"]; ok {
+		t.Errorf("position must be cleared by full replace, got %v", v["position"])
+	}
+}
+
+// TestCandidate_FilterByPosition 验证列表按目标岗位过滤：命中、未命中空集。
+func TestCandidate_FilterByPosition(t *testing.T) {
+	srv := newTestServer(t)
+	doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"甲","position":"data-engineer"}`)
+	doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"乙","position":"architect"}`)
+
+	// 列表端点返回数组，doJSON 的 map 解码拿不到，直接读 body
+	getList := func(url string) []map[string]any {
+		req, err := http.NewRequest(http.MethodGet, url, nil)
+		if err != nil {
+			t.Fatalf("new request: %v", err)
+		}
+		req.Header.Set("Authorization", "Bearer admin-token")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatalf("do request: %v", err)
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("status: got %d, want 200", resp.StatusCode)
+		}
+		var list []map[string]any
+		if err := json.NewDecoder(resp.Body).Decode(&list); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		return list
+	}
+
+	if all := getList(srv.URL + "/candidates"); len(all) != 2 {
+		t.Fatalf("got %d candidates, want 2", len(all))
+	}
+
+	filtered := getList(srv.URL + "/candidates?position=data-engineer")
+	if len(filtered) != 1 || filtered[0]["name"] != "甲" {
+		t.Errorf("filter mismatch: %v", filtered)
+	}
+
+	// 过滤是查询不是匹配：无命中返回空数组，不是错误
+	if none := getList(srv.URL + "/candidates?position=no-such"); len(none) != 0 {
+		t.Errorf("empty filter must stay [], got %v", none)
 	}
 }
 

@@ -4,7 +4,7 @@
 
 ## 1. 契约验收
 
-- 路由不带 `/api/v1` 之类版本前缀：`/healthz`、`/policies`、`/policies/{id}`、`/criteria`、`/criteria/{id}`、`/assessments`、`/assessments/{id}`、`/candidates`、`/candidates/{id}`、`/me`。
+- 路由不带 `/api/v1` 之类版本前缀：`/healthz`、`/policies`、`/policies/{id}`、`/criteria`、`/criteria/{id}`、`/assessments`、`/assessments/{id}`、`/positions`、`/positions/{id}`、`/candidates`、`/candidates/{id}`、`/me`。
 - `GET /assessments` 返回 `Section[]`，形状与 `src/lite/src/models/assessment.ts` 一致：`Section / Block / Item / Tier`，块类型 `p / list / tiers / link`。
 - `GET /assessments/{id}` 的 `id` 即 `section.name`（如 `tiers`、`scoring`）。
 - `GET /me` 只凭 `Authorization: Bearer <query_token>` 返回候选人档案，不需要候选人 id。
@@ -31,8 +31,9 @@
 
 - 考核说明正本是 Lite 的 `src/lite/data/assessment/*.ts`；Provider 种子由 `scripts/sync-provider-data.mjs` 生成，不手抄正文。
 - `node scripts/sync-provider-data.mjs --check` 通过；`node scripts/sync-studio-data.mjs --check` 通过。
-- 种子对象已上传到 `oss://qtrecurit-provider/qtrecurit/assessments.json`，桶内对象与本地种子一致。
+- 种子对象已上传到 `oss://qtrecurit-provider/qtrecurit/assessments.json` 与 `oss://qtrecurit-provider/qtrecurit/positions.json`，桶内对象与本地种子一致；种子一致性由 `internal/api` 的种子守卫测试把关（键名、契约形状、考核小节引用）。
 - 展示层文案（`models/display.ts`、示意案例、档案状态卡）留在 Lite，不进 Provider。
+- 岗位只存证据要求契约，匹配按 `Record.type` 归消费端；种子 `src/provider/seed/positions.json` 为正本，`assessment` 映射与 `evidence` 清单待明确项留空，不放假数据。
 
 ## 5. 发布验收
 
@@ -41,7 +42,7 @@
 - `terraform fmt -check` 通过；`manifests/terraform/fc.tf` 注入 `QTRECURIT_CORS_ORIGINS`、`QTRECURIT_API_BASE_URL`。
 - 版本号与 CHANGELOG 一致；预发布走 `provider/vX.Y.Z-alpha.N` / `-beta.N` / `-rc.N`，正式版由人工决定。
 - Deploy Provider workflow 的 `Version & CHANGELOG`、`Vet & Test`、`Build & Push Image`、`Terraform Apply` 全部成功。
-- 发布后回读线上 `/healthz`、`/assessments`、`/me`（无凭证 `401`）与网关入口，确认新版本已生效。
+- 发布后回读线上 `/healthz`（`version` 与本次镜像 tag 一致）、`/assessments`、`/positions`、`/me`（无凭证 `401`）与网关入口，确认新版本已生效。
 
 ## 回归命令
 

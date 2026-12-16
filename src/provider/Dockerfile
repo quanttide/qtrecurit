@@ -6,7 +6,9 @@ ENV GOPROXY=https://goproxy.cn,direct \
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN go build -trimpath -ldflags="-s -w" -o /out/qtrecurit-provider ./cmd/server
+# VERSION 由部署 workflow 传镜像 tag（版本-短 commit），发布验收回读 /healthz 比对
+ARG VERSION=dev
+RUN go build -trimpath -ldflags="-s -w -X github.com/quanttide/qtrecurit-provider/internal/version.Version=${VERSION}" -o /out/qtrecurit-provider ./cmd/server
 
 FROM alpine:3.20
 RUN adduser -D -u 10001 app
