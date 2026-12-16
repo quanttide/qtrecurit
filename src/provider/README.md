@@ -1,6 +1,6 @@
 # qtrecurit Provider
 
-qtrecurit Provider 是招聘系统的数据服务端（Go）：内部写入考评数据（评估记录 + 信任记录），候选人凭查询凭证自查询。版本目标见 `ROADMAP.md`，产品上下文见仓库根 `ROADMAP.md` 与 `data/roadmap/qtrecurit/product.md`。
+qtrecurit Provider 是招聘系统的数据服务端（Go）：内部写入考评数据（评估记录 + 信任记录），候选人凭查询凭证自查询。产品上下文见 `data/roadmap/qtrecurit/product.md`。
 
 ## 启动
 
@@ -48,7 +48,7 @@ go run ./cmd/server
 
 候选人档案的评估字段与信任字段同构（统一 `records` 记录单元），筛选评估的产出即信任档案的记录。
 
-候选人查询：创建候选人时自动签发 `query_token`，候选人访问自己的档案时在请求头携带 `Authorization: Bearer <query_token>`；凭证缺失、无效、过期或已撤销返回 `401`。推荐浏览器端使用 `GET /me`（不需要候选人 id）。凭证有效期由 `QTRECURIT_QUERY_TOKEN_TTL` 控制，支持重新签发与撤销；详细用法见 `docs/usage.md`。
+候选人查询：创建候选人时自动签发 `query_token`，候选人访问自己的档案时在请求头携带 `Authorization: Bearer <query_token>`；凭证缺失、无效、过期或已撤销返回 `401`。推荐浏览器端使用 `GET /me`（不需要候选人 id）。凭证有效期由 `QTRECURIT_QUERY_TOKEN_TTL` 控制，支持重新签发与撤销。
 
 ## 架构说明
 
