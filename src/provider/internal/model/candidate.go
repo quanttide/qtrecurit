@@ -42,15 +42,16 @@ type Candidate struct {
 // Record 是评估与信任共用的记录单元（同构契约）。
 type Record struct {
 	// Type 是记录类型：评估（考核分层 / 问卷分析 / 政策匹配）或
-	// 信任（历史行为 / 背调 / 推荐信）。
+	// 信任（历史行为 / 背调 / 推荐信）；候选人自提交的证据按岗位要求的 record_types 命中。
 	Type string `json:"type"`
 
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	Date        string `json:"date"`
 
-	// Source 是记录来源：CLI 采集 / 考核沉淀 / 背调报告。
+	// Source 是记录来源：CLI 采集 / 考核沉淀 / 背调报告 / 候选人提交。
 	Source string `json:"source"`
 
+	// Status 是记录状态：done / submitted 等；候选人提交固定为 submitted，由甲方评估更新。
 	Status string `json:"status"`
 }

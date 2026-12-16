@@ -244,6 +244,78 @@ def test_positions_contract(provider):
     assert resp.status_code == 404
 
 
+def test_candidate_self_service_position(provider):
+    """候选人凭查询凭证设置/清空目标岗位；未知岗位 404，响应不回显凭证。"""
+    resp = requests.post(
+        f"{provider}/candidates",
+        headers=admin_headers(),
+        json={"name": "自选岗位"},
+        timeout=10,
+    )
+    assert resp.status_code == 201
+    token = resp.json()["query_token"]
+    auth = {"Authorization": f"Bearer {token}"}
+
+    resp = requests.put(f"{provider}/me/position", json={"position": "data-engineer"}, timeout=10)
+    assert resp.status_code == 401
+
+    resp = requests.put(
+        f"{provider}/me/position", headers=auth, json={"position": "no-such"}, timeout=10
+    )
+    assert resp.status_code == 404
+
+    resp = requests.put(
+        f"{provider}/me/position", headers=auth, json={"position": "data-engineer"}, timeout=10
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["position"] == "data-engineer"
+    assert "query_token" not in body
+    assert requests.get(f"{provider}/me", headers=auth, timeout=10).json()["position"] == "data-engineer"
+
+    resp = requests.put(f"{provider}/me/position", headers=auth, json={"position": ""}, timeout=10)
+    assert resp.status_code == 200
+    assert "position" not in resp.json()
+
+
+def test_candidate_submit_record(provider):
+    """候选人凭查询凭证提交证据记录：source/status 由服务端固定，记录持久化。"""
+    resp = requests.post(
+        f"{provider}/candidates",
+        headers=admin_headers(),
+        json={"name": "提交证据"},
+        timeout=10,
+    )
+    assert resp.status_code == 201
+    token = resp.json()["query_token"]
+    auth = {"Authorization": f"Bearer {token}"}
+
+    resp = requests.post(
+        f"{provider}/me/records", headers=auth, json={"title": "交付"}, timeout=10
+    )
+    assert resp.status_code == 400
+
+    resp = requests.post(
+        f"{provider}/me/records",
+        headers=auth,
+        json={"type": "历史行为", "title": "实训项目交付", "description": "按时交付"},
+        timeout=10,
+    )
+    assert resp.status_code == 201
+    body = resp.json()
+    assert "query_token" not in body
+    assert len(body["records"]) == 1
+    record = body["records"][0]
+    assert record["type"] == "历史行为"
+    assert record["title"] == "实训项目交付"
+    assert record["source"] == "候选人提交"
+    assert record["status"] == "submitted"
+    assert record["date"]
+
+    me = requests.get(f"{provider}/me", headers=auth, timeout=10).json()
+    assert len(me["records"]) == 1
+
+
 def test_candidate_position_roundtrip(provider):
     """候选人目标岗位：创建携带 position，/me 可见；整条替换可清空。"""
     resp = requests.post(

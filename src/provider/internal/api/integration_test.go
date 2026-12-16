@@ -378,6 +378,117 @@ func TestCandidate_PositionField(t *testing.T) {
 	}
 }
 
+// TestCandidate_SelfServicePosition 验证候选人凭查询凭证设置/清空目标岗位。
+func TestCandidate_SelfServicePosition(t *testing.T) {
+	positionSeed := `{"records":{"data-engineer":{"id":"data-engineer","name":"数据工程师","employer":"qtacademy","assessment":{},"evidence":[]}}}`
+	srv := newTestServerWithOptions(t, Options{Auth: newFakeAuth(t)}, map[string]string{"positions.json": positionSeed})
+
+	resp, v := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"王五"}`)
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("create status: got %d, want 201", resp.StatusCode)
+	}
+	token := v["query_token"].(string)
+
+	// 无凭证 / 错误凭证 → 401
+	resp, _ = doJSON(t, "PUT", srv.URL+"/me/position", `{"position":"data-engineer"}`)
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("no token status: got %d, want 401", resp.StatusCode)
+	}
+	resp, _ = doJSONAuth(t, "PUT", srv.URL+"/me/position", "wrong-token", `{"position":"data-engineer"}`)
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("wrong token status: got %d, want 401", resp.StatusCode)
+	}
+
+	// 岗位不存在 → 404
+	resp, _ = doJSONAuth(t, "PUT", srv.URL+"/me/position", token, `{"position":"no-such"}`)
+	if resp.StatusCode != http.StatusNotFound {
+		t.Errorf("unknown position status: got %d, want 404", resp.StatusCode)
+	}
+
+	// 设置目标岗位：响应不回显查询凭证
+	resp, v = doJSONAuth(t, "PUT", srv.URL+"/me/position", token, `{"position":"data-engineer"}`)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("set position status: got %d, want 200, body %v", resp.StatusCode, v)
+	}
+	if v["position"] != "data-engineer" {
+		t.Errorf("position = %v, want data-engineer", v["position"])
+	}
+	if _, ok := v["query_token"]; ok {
+		t.Errorf("response must not echo query_token: %v", v)
+	}
+	resp, v = doJSONAuth(t, "GET", srv.URL+"/me", token, "")
+	if resp.StatusCode != http.StatusOK || v["position"] != "data-engineer" {
+		t.Errorf("me after set position: status=%d position=%v", resp.StatusCode, v["position"])
+	}
+
+	// 空字符串清空目标岗位
+	resp, v = doJSONAuth(t, "PUT", srv.URL+"/me/position", token, `{"position":""}`)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("clear position status: got %d, want 200", resp.StatusCode)
+	}
+	if _, ok := v["position"]; ok {
+		t.Errorf("position must be cleared, got %v", v["position"])
+	}
+}
+
+// TestCandidate_SubmitRecord 验证候选人凭查询凭证提交证据记录：服务端固定来源与状态。
+func TestCandidate_SubmitRecord(t *testing.T) {
+	srv := newTestServer(t)
+
+	resp, v := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"王五"}`)
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("create status: got %d, want 201", resp.StatusCode)
+	}
+	token := v["query_token"].(string)
+
+	// 缺必填字段 → 400
+	resp, _ = doJSONAuth(t, "POST", srv.URL+"/me/records", token, `{"type":"历史行为"}`)
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("missing title status: got %d, want 400", resp.StatusCode)
+	}
+	resp, _ = doJSONAuth(t, "POST", srv.URL+"/me/records", token, `{"title":"交付"}`)
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("missing type status: got %d, want 400", resp.StatusCode)
+	}
+
+	// 无凭证 / 错误凭证 → 401
+	resp, _ = doJSON(t, "POST", srv.URL+"/me/records", `{"type":"历史行为","title":"交付"}`)
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("no token status: got %d, want 401", resp.StatusCode)
+	}
+
+	// 提交成功：201，source/status 由服务端固定，记录落进档案
+	resp, v = doJSONAuth(t, "POST", srv.URL+"/me/records", token, `{"type":"历史行为","title":"实训项目交付","description":"按时交付"}`)
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("submit record status: got %d, want 201, body %v", resp.StatusCode, v)
+	}
+	if _, ok := v["query_token"]; ok {
+		t.Errorf("response must not echo query_token: %v", v)
+	}
+	records, _ := v["records"].([]any)
+	if len(records) != 1 {
+		t.Fatalf("records: got %d, want 1", len(records))
+	}
+	record := records[0].(map[string]any)
+	if record["type"] != "历史行为" || record["title"] != "实训项目交付" {
+		t.Errorf("record mismatch: %v", record)
+	}
+	if record["source"] != "候选人提交" || record["status"] != "submitted" {
+		t.Errorf("source/status = %v/%v, want 候选人提交/submitted", record["source"], record["status"])
+	}
+	if record["date"] == "" {
+		t.Errorf("date must default to today, got empty")
+	}
+
+	resp, v = doJSONAuth(t, "GET", srv.URL+"/me", token, "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("me status: got %d, want 200", resp.StatusCode)
+	}
+	if records, _ := v["records"].([]any); len(records) != 1 {
+		t.Errorf("persisted records: got %d, want 1", len(records))
+	}
+}
+
 // TestCandidate_FilterByPosition 验证列表按目标岗位过滤：命中、未命中空集。
 func TestCandidate_FilterByPosition(t *testing.T) {
 	srv := newTestServer(t)

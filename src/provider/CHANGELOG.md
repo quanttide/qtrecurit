@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [0.1.0-beta.4] - 2026-12-16
+
+### 新增
+
+- 候选人自服务写接口：`PUT /me/position`（凭查询凭证设置/清空目标岗位，岗位不存在返回 404）、`POST /me/records`（提交证据记录，`type`/`title` 必填，`source` 固定「候选人提交」、`status` 固定 `submitted`，`date` 缺省取当天）；响应不回显 `query_token`
+
 ## [0.1.0-beta.3] - 2026-12-16
 
 ### 新增

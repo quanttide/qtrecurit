@@ -36,9 +36,9 @@ qtrecurit provider 的 HTTP 接口清单。Provider 是招聘系统的数据面�
 | 令牌有效但 `role` 不是 `admin` | `403` `FORBIDDEN` |
 | 身份云超时、连不上、5xx、响应不可解析 | `502` `auth_upstream_unavailable` |
 
-### 候选人自查询（查询凭证）
+### 候选人自查询与自服务（查询凭证）
 
-`GET /me`、`GET /candidates/{id}` 需要 `Authorization: Bearer <query_token>`。查询凭证在创建候选人时自动签发；缺失或无效返回 `401`。响应不回显 `query_token`。
+`GET /me`、`PUT /me/position`、`POST /me/records`、`GET /candidates/{id}` 需要 `Authorization: Bearer <query_token>`。查询凭证在创建候选人时自动签发；缺失或无效返回 `401`。响应不回显 `query_token`。
 
 ## 考核说明（只读）
 
@@ -175,11 +175,11 @@ GET /positions/{id}
 | `query_token_revoked_at` | string | 凭证撤销时间（RFC 3339）；空表示未撤销 |
 | `level` | string | 考核分层 |
 | `track` | string | 序列轨道 |
-| `position` | string | 目标岗位 id（`positions` 的键）；空表示未定岗；`PUT` 整条替换 |
+| `position` | string | 目标岗位 id（`positions` 的键）；空表示未定岗；内部 `PUT` 整条替换，候选人可用 `PUT /me/position` 设定 |
 | `records` | `Record[]` | 评估记录与信任记录同构 |
 | `created_at` / `updated_at` | string | RFC 3339 时间戳 |
 
-`Record` 字段：`type`、`title`、`description`、`date`、`source`、`status`。
+`Record` 字段：`type`、`title`、`description`、`date`、`source`、`status`。候选人通过 `POST /me/records` 提交的记录，`source` 固定为「候选人提交」、`status` 固定为 `submitted`，后续由甲方评估更新。
 
 ### 列表（内部）
 
@@ -248,6 +248,43 @@ GET /candidates/{id}
 Authorization: Bearer <query_token>
 ```
 
+### 设置目标岗位（候选人自服务）
+
+```http
+PUT /me/position
+Authorization: Bearer <query_token>
+Content-Type: application/json
+```
+
+```json
+{"position": "data-engineer"}
+```
+
+- `position` 必填；非空时必须是已存在的岗位 id，否则返回 `404` `NOT_FOUND`。
+- 传空字符串 `""` 表示清空目标岗位。
+- 返回 `200` 与更新后的 `Candidate`（不含 `query_token`）。
+
+### 提交证据记录（候选人自服务）
+
+```http
+POST /me/records
+Authorization: Bearer <query_token>
+Content-Type: application/json
+```
+
+```json
+{
+  "type": "历史行为",
+  "title": "实训项目交付",
+  "description": "按时交付数据分析任务",
+  "date": "2026-08-05"
+}
+```
+
+- `type` 与 `title` 必填，缺失返回 `400` `VALIDATION_ERROR`；`description`、`date` 可选，`date` 省略时取当天（UTC，`YYYY-MM-DD`）。
+- 记录追加到候选人 `records`，`source` 固定为「候选人提交」、`status` 固定为 `submitted`。
+- 返回 `201` 与更新后的 `Candidate`（不含 `query_token`）。
+
 ## 健康检查
 
 ```http
@@ -277,3 +314,5 @@ GET /healthz
 | `POST /qtrecurit/candidates/{id}/query-token` | `/candidates/{id}/query-token` |
 | `DELETE /qtrecurit/candidates/{id}/query-token` | `/candidates/{id}/query-token` |
 | `GET /qtrecurit/me` | `/me` |
+| `PUT /qtrecurit/me/position` | `/me/position` |
+| `POST /qtrecurit/me/records` | `/me/records` |

@@ -44,6 +44,8 @@ go run ./cmd/server
 | Candidates | `GET/POST /candidates` | 身份云管理员 | 候选人列表（支持 `?position=` 过滤）/ 创建（内部写入，`Authorization: Bearer`） |
 | Candidates | `GET /candidates/{id}` | 查询凭证 | 候选人凭查询凭证查看自己的档案 |
 | Candidates | `GET /me` | 查询凭证 | 候选人只凭查询凭证查看自己的档案 |
+| Candidates | `PUT /me/position` | 查询凭证 | 候选人设置/清空自己的目标岗位 |
+| Candidates | `POST /me/records` | 查询凭证 | 候选人提交一条证据记录（source=候选人提交，status=submitted） |
 | Candidates | `PUT/DELETE /candidates/{id}` | 身份云管理员 | 候选人更新 / 删除（内部，`Authorization: Bearer`） |
 | Candidates | `POST /candidates/{id}/query-token` | 身份云管理员 | 重新签发查询凭证（旧凭证立即失效） |
 | Candidates | `DELETE /candidates/{id}/query-token` | 身份云管理员 | 撤销当前查询凭证 |
@@ -54,7 +56,7 @@ go run ./cmd/server
 
 候选人档案的评估字段与信任字段同构（统一 `records` 记录单元），筛选评估的产出即信任档案的记录；`position` 挂目标岗位，证据按岗位积累。
 
-候选人查询：创建候选人时自动签发 `query_token`，候选人访问自己的档案时在请求头携带 `Authorization: Bearer <query_token>`；凭证缺失、无效、过期或已撤销返回 `401`。推荐浏览器端使用 `GET /me`（不需要候选人 id）。凭证有效期由 `QTRECURIT_QUERY_TOKEN_TTL` 控制，支持重新签发与撤销。
+候选人查询：创建候选人时自动签发 `query_token`，候选人访问自己的档案与自服务写接口时在请求头携带 `Authorization: Bearer <query_token>`；凭证缺失、无效、过期或已撤销返回 `401`。推荐浏览器端使用 `GET /me`（不需要候选人 id）；`PUT /me/position` 设置/清空目标岗位，`POST /me/records` 提交证据记录。凭证有效期由 `QTRECURIT_QUERY_TOKEN_TTL` 控制，支持重新签发与撤销。
 
 ## 架构说明
 

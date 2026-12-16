@@ -126,35 +126,136 @@ func (h *CandidateHandler) GetCandidate(w http.ResponseWriter, r *http.Request) 
 // GetMe 供候选人只凭查询凭证查看自己的档案（GET /me）。
 // 凭证即身份，无需知道候选人 id；无效或未命中一律 401。
 func (h *CandidateHandler) GetMe(w http.ResponseWriter, r *http.Request) {
+	cand, ok := h.candidateByToken(w, r)
+	if !ok {
+		return
+	}
+	WriteJSON(w, sanitizeCandidate(cand), http.StatusOK)
+}
+
+// SetMyPosition 供候选人设置或清空自己的目标岗位（PUT /me/position）。
+// 目标岗位必须存在（positions 集合）；传空字符串表示清空。
+func (h *CandidateHandler) SetMyPosition(w http.ResponseWriter, r *http.Request) {
+	cand, ok := h.candidateByToken(w, r)
+	if !ok {
+		return
+	}
+
+	var req struct {
+		Position *string `json:"position"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Position == nil {
+		WriteError(w, "INVALID_INPUT", "position is required", http.StatusBadRequest)
+		return
+	}
+	position := strings.TrimSpace(*req.Position)
+	if position != "" {
+		if _, err := h.store.Get("positions", position); err != nil {
+			WriteError(w, "NOT_FOUND", "position not found", http.StatusNotFound)
+			return
+		}
+	}
+
+	cand.Position = position
+	cand.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
+	if !h.saveCandidate(w, cand) {
+		return
+	}
+	WriteJSON(w, sanitizeCandidate(cand), http.StatusOK)
+}
+
+// SubmitMyRecord 供候选人提交一条证据记录（POST /me/records）。
+// 源与状态由 Provider 固定为「候选人提交 / submitted」，提交后交由甲方评估更新。
+func (h *CandidateHandler) SubmitMyRecord(w http.ResponseWriter, r *http.Request) {
+	cand, ok := h.candidateByToken(w, r)
+	if !ok {
+		return
+	}
+
+	var req struct {
+		Type        string `json:"type"`
+		Title       string `json:"title"`
+		Description string `json:"description"`
+		Date        string `json:"date"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		WriteError(w, "INVALID_INPUT", "invalid request body", http.StatusBadRequest)
+		return
+	}
+	req.Type = strings.TrimSpace(req.Type)
+	req.Title = strings.TrimSpace(req.Title)
+	if req.Type == "" || req.Title == "" {
+		WriteError(w, "VALIDATION_ERROR", "type and title are required", http.StatusBadRequest)
+		return
+	}
+
+	now := time.Now().UTC()
+	date := strings.TrimSpace(req.Date)
+	if date == "" {
+		date = now.Format("2006-01-02")
+	}
+	record := model.Record{
+		Type:        req.Type,
+		Title:       req.Title,
+		Description: strings.TrimSpace(req.Description),
+		Date:        date,
+		Source:      "候选人提交",
+		Status:      "submitted",
+	}
+	cand.Records = append(cand.Records, record)
+	cand.UpdatedAt = now.Format(time.RFC3339)
+	if !h.saveCandidate(w, cand) {
+		return
+	}
+	WriteJSON(w, sanitizeCandidate(cand), http.StatusCreated)
+}
+
+// candidateByToken 用查询凭证解析当前候选人并校验凭证状态。
+func (h *CandidateHandler) candidateByToken(w http.ResponseWriter, r *http.Request) (model.Candidate, bool) {
 	token := bearerToken(r)
 	if token == "" {
 		WriteError(w, "UNAUTHORIZED", "invalid query token", http.StatusUnauthorized)
-		return
+		return model.Candidate{}, false
 	}
 
 	data, err := h.store.List("candidates")
 	if err != nil {
 		slog.Error("list candidates", "error", err)
 		WriteError(w, "INTERNAL_ERROR", "failed to list candidates", http.StatusInternalServerError)
-		return
+		return model.Candidate{}, false
 	}
 	var candidates []model.Candidate
 	if err := json.Unmarshal(data, &candidates); err != nil {
 		slog.Error("parse candidates", "error", err)
 		WriteError(w, "INTERNAL_ERROR", "failed to parse candidates", http.StatusInternalServerError)
-		return
+		return model.Candidate{}, false
 	}
 	for _, cand := range candidates {
 		if tokenEqual(token, cand.QueryToken) {
 			if ok, code := queryTokenStatus(cand, token, time.Now().UTC()); !ok {
 				WriteError(w, code, "invalid query token", http.StatusUnauthorized)
-				return
+				return model.Candidate{}, false
 			}
-			WriteJSON(w, sanitizeCandidate(cand), http.StatusOK)
-			return
+			return cand, true
 		}
 	}
 	WriteError(w, "UNAUTHORIZED", "invalid query token", http.StatusUnauthorized)
+	return model.Candidate{}, false
+}
+
+func (h *CandidateHandler) saveCandidate(w http.ResponseWriter, cand model.Candidate) bool {
+	payload, err := json.Marshal(cand)
+	if err != nil {
+		slog.Error("encode candidate", "error", err)
+		WriteError(w, "INTERNAL_ERROR", "failed to encode data", http.StatusInternalServerError)
+		return false
+	}
+	if err := h.store.Update("candidates", cand.ID, payload); err != nil {
+		slog.Error("update candidate", "error", err)
+		WriteError(w, "INTERNAL_ERROR", "failed to update candidate", http.StatusInternalServerError)
+		return false
+	}
+	return true
 }
 
 // RotateQueryToken 重新签发查询凭证：旧凭证立即失效，返回新凭证（只此一次）。

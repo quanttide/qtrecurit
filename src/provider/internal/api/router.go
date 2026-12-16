@@ -55,6 +55,8 @@ func NewRouter(st store.Store, opts Options) http.Handler {
 	mux.HandleFunc("POST /candidates/{id}/query-token", requireAdmin(opts.Auth, candidateHandler.RotateQueryToken))
 	mux.HandleFunc("DELETE /candidates/{id}/query-token", requireAdmin(opts.Auth, candidateHandler.RevokeQueryToken))
 	mux.HandleFunc("GET /me", candidateHandler.GetMe)
+	mux.HandleFunc("PUT /me/position", candidateHandler.SetMyPosition)
+	mux.HandleFunc("POST /me/records", candidateHandler.SubmitMyRecord)
 
 	return corsMiddleware(opts.CORSOrigins, mux)
 }

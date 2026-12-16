@@ -4,7 +4,7 @@
 
 ## 1. 契约验收
 
-- 路由不带 `/api/v1` 之类版本前缀：`/healthz`、`/policies`、`/policies/{id}`、`/criteria`、`/criteria/{id}`、`/assessments`、`/assessments/{id}`、`/positions`、`/positions/{id}`、`/candidates`、`/candidates/{id}`、`/me`。
+- 路由不带 `/api/v1` 之类版本前缀：`/healthz`、`/policies`、`/policies/{id}`、`/criteria`、`/criteria/{id}`、`/assessments`、`/assessments/{id}`、`/positions`、`/positions/{id}`、`/candidates`、`/candidates/{id}`、`/me`、`/me/position`、`/me/records`。
 - `GET /assessments` 返回 `Section[]`，形状与 `src/lite/src/models/assessment.ts` 一致：`Section / Block / Item / Tier`，块类型 `p / list / tiers / link`。
 - `GET /assessments/{id}` 的 `id` 即 `section.name`（如 `tiers`、`scoring`）。
 - `GET /me` 只凭 `Authorization: Bearer <query_token>` 返回候选人档案，不需要候选人 id。
@@ -16,7 +16,7 @@
 ## 2. 鉴权验收
 
 - 内部写入端点（`GET/POST /candidates`、`PUT/DELETE /candidates/{id}`）经 qtcloud-auth `/userinfo` 核对 `role=admin`；缺失或无效凭据 `401`，非管理员 `403`，身份云不可用 `502`，不自行放行。
-- 候选人自查询（`GET /me`、`GET /candidates/{id}`）凭 `query_token`；缺失或无效 `401`。
+- 候选人自查询与自服务（`GET /me`、`PUT /me/position`、`POST /me/records`、`GET /candidates/{id}`）凭 `query_token`；缺失或无效 `401`；写接口响应不回显 `query_token`。
 - 凭证比较使用常量时间比较，不用普通 `!=`。
 - 不另立独立管理 Token；身份云地址由 `QTRECURIT_API_BASE_URL` 派生 `<base>/qtcloud-auth`。
 
@@ -25,7 +25,7 @@
 - 生产入口走系统级 API 网关：`https://api.quanttide.com/qtrecurit`，网关只做转发，回源 FC。
 - 网关路由与 provider 路由一一对应；旧 `/api/v1` 路径必须下线，回读 `404`。
 - 浏览器跨域来源配到 `QTRECURIT_CORS_ORIGINS`；`OPTIONS` 预检返回 `204`，允许 `Authorization / Content-Type`。
-- 网关回读：`GET /qtrecurit/healthz` 返回 `{"status":"ok"}`；`GET /qtrecurit/assessments` 返回小节数组；`GET /qtrecurit/positions` 返回岗位数组；无凭证访问 `/qtrecurit/me` 与 `/qtrecurit/candidates` 返回 `401`。
+- 网关回读：`GET /qtrecurit/healthz` 返回 `{"status":"ok"}`；`GET /qtrecurit/assessments` 返回小节数组；`GET /qtrecurit/positions` 返回岗位数组；无凭证访问 `/qtrecurit/me`、`/qtrecurit/me/position`、`/qtrecurit/me/records` 与 `/qtrecurit/candidates` 返回 `401`。
 
 ## 4. 数据验收
 
