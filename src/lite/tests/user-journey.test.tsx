@@ -12,7 +12,7 @@ describe('候选人动线', () => {
     u.seeHeading('以真实创业环境为中心的招聘考核机制')
     u.seeHeading('三级漏斗')
     u.see('上一级不过，淘汰到下一级')
-    expect(u.tabs()).toEqual(['考核', '评分', '我的'])
+    expect(u.tabs()).toEqual(['考核', '我的'])
     expect(u.hasBack()).toBe(false)
     expect(u.headings().length).toBe(5)
 
@@ -29,19 +29,20 @@ describe('候选人动线', () => {
     // 返回：回到考核台，页签回来
     await u.clickBack()
     expect(u.url()).toBe('/')
-    expect(u.tabs()).toEqual(['考核', '评分', '我的'])
+    expect(u.tabs()).toEqual(['考核', '我的'])
 
-    // 页签切到评分：先看我们怎么评，再看成果怎么算分，第四项是闸门
-    await u.click('评分')
+    // 从考核台进评估标准与结果：评分不单独成页签，是考核流程的压入页
+    await u.click('评估标准与结果 →')
     expect(u.url()).toBe('/scoring')
     u.seeHeading('评估标准与结果')
     u.seeHeading('评分规则')
     u.see('同伴评价')
     u.see('未获一致通过的，考核不通过')
-    expect(u.hasBack()).toBe(false)
+    expect(u.tabs()).toEqual([])
+    expect(u.hasBack()).toBe(true)
 
     // 回考核台，进投递材料：简历四条 + 求职信三条 + 公众号链接
-    await u.click('考核')
+    await u.clickBack()
     await u.click('简历要求 →')
     expect(u.url()).toBe('/materials')
     u.seeHeading('简历要求')
@@ -61,34 +62,29 @@ describe('候选人动线', () => {
 })
 
 // 考核台的五个入口逐个点一遍：点得进、不是空页、回得来。
-// tabRoot 标出这个入口是页签根页还是压入页——压入页按微信惯例藏页签、露返回，反过来不藏
-const ENTRIES: { label: string; tabRoot: boolean }[] = [
-  { label: '具体的考核过程 →', tabRoot: false },
-  { label: '评估标准与结果 →', tabRoot: true },
-  { label: '课堂模式考核标准 →', tabRoot: false },
-  { label: '简历要求 →', tabRoot: false },
-  { label: '求职信要求 →', tabRoot: false },
+// 评分不单独成页签——五个入口全部是压入页，按微信惯例藏页签、露返回
+const ENTRIES = [
+  '具体的考核过程 →',
+  '评估标准与结果 →',
+  '课堂模式考核标准 →',
+  '简历要求 →',
+  '求职信要求 →',
 ]
 
 describe('考核台入口', () => {
-  for (const { label, tabRoot } of ENTRIES) {
+  for (const label of ENTRIES) {
     it(`「${label}」点得进、有正文、回得来`, async () => {
       const u = openApp('/')
       await u.click(label)
 
       expect(u.url()).not.toBe('/')
       expect(u.headings().length).toBeGreaterThan(0)
-      expect(u.tabs()).toEqual(tabRoot ? ['考核', '评分', '我的'] : [])
-      expect(u.hasBack()).toBe(!tabRoot)
+      expect(u.tabs()).toEqual([])
+      expect(u.hasBack()).toBe(true)
 
-      // 回考核台：压入页点返回，页签根页点页签（页签页没有返回键）
-      if (tabRoot) {
-        await u.click('考核')
-      } else {
-        await u.clickBack()
-      }
+      await u.clickBack()
       expect(u.url()).toBe('/')
-      expect(u.tabs()).toEqual(['考核', '评分', '我的'])
+      expect(u.tabs()).toEqual(['考核', '我的'])
     })
   }
 })

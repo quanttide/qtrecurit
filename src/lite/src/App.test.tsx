@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from './App'
 
-// 冒烟：页签三页、压入三页必须渲染出内容。白屏（坏 import、渲染期崩溃、内容定位失败）会在这里失败
+// 冒烟：页签两页、压入四页必须渲染出内容。白屏（坏 import、渲染期崩溃、内容定位失败）会在这里失败
 describe('页面渲染冒烟', () => {
   const routes = [
     { path: '/', text: '以真实创业环境为中心的招聘考核机制' },
@@ -30,22 +30,26 @@ describe('页面渲染冒烟', () => {
     })
   }
 
-  it('顶栏标题与底部三页签', () => {
+  it('顶栏标题与底部两页签', () => {
     window.history.pushState({}, '', '/')
     render(<App />)
     expect(screen.getByRole('heading', { name: '量潮招聘' })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: '主导航' })
     expect(nav).toBeInTheDocument()
-    for (const label of ['考核', '评分', '我的']) {
-      expect(screen.getAllByText(label).length).toBeGreaterThan(0)
+    // 评分不单独成页签：页签只有考核与我的两个
+    expect(within(nav).getAllByRole('link')).toHaveLength(2)
+    for (const label of ['考核', '我的']) {
+      expect(within(nav).getAllByText(label).length).toBeGreaterThan(0)
     }
   })
 
-  it('压入页隐藏底部导航', () => {
-    window.history.pushState({}, '', '/process')
-    render(<App />)
-    expect(screen.queryByRole('navigation', { name: '主导航' })).toBeNull()
-  })
+  for (const path of ['/process', '/scoring', '/teaching', '/materials']) {
+    it(`压入页 ${path} 隐藏底部导航`, () => {
+      window.history.pushState({}, '', path)
+      render(<App />)
+      expect(screen.queryByRole('navigation', { name: '主导航' })).toBeNull()
+    })
+  }
 
   it('未知路径回考核台', () => {
     window.history.pushState({}, '', '/whatever')

@@ -2,34 +2,12 @@ import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { TABS, isTabPath, type TabIcon } from '../routes'
 
-// 线性图标：考核=漏斗、评分=清单、我的=人形；当前页着色
+// 线性图标：考核=漏斗、我的=人形；当前页着色
 const ICONS: Record<TabIcon, ReactNode> = {
   funnel: (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
       <path
         d="M4 5.5h16l-6.2 7.3v5.4l-3.6 1.8v-7.2z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  ),
-  score: (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-      <rect
-        x="5"
-        y="4.5"
-        width="14"
-        height="16"
-        rx="2"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <path
-        d="M8.5 10l1.6 1.6 3-3M8.5 15.5h7"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.7"

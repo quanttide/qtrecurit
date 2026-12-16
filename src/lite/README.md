@@ -1,6 +1,6 @@
 # 量潮招聘 Lite
 
-求职者端：微信式外壳——顶部 AppBar「量潮招聘」，底部三页签（考核 / 评分 / 我的）。考核台给出三级漏斗与通往考核过程、评分规则、教学实习、投递材料的入口；候选人在这里看自己这一侧的四件事：我在哪一级、每一步交什么、按什么算分、我的档案长什么样。
+求职者端：微信式外壳——顶部 AppBar「量潮招聘」，底部两页签（考核 / 我的），整个设计以考核为中心。考核台给出三级漏斗与通往考核过程、评分规则、教学实习、投递材料的入口；候选人在这里看自己这一侧的四件事：我在哪一级、每一步交什么、按什么算分、我的档案长什么样。
 
 与 `src/site` 同为 React + Vite + TypeScript，样式只用站内已有的 CSS 变量，一眼认出是同一个站。分工对齐 qtclass 的 site/lite：site 是公开讲招聘的门户，给候选人一个通向这里的入口；Lite 是候选人自己这一侧的完整站——考核全流程站内点得进去，不跳外部；Studio 是考核者视角，与 Lite 是同一套数据的两个视角（字段同构、权限不同）。
 
@@ -21,8 +21,8 @@ data/assessment/          # 考核内容库（一文件一个小节，文字源�
 public/logo200.png        # 站标，与 site 同一份（cmp 字节一致）
 src/
 ├── models/assessment.ts  # 考核契约（Section / Block / Item / Tier）与按名取小节
-├── pages/                # 页签三页：Home（三级漏斗 + 入口 + 心态/支持资源/预期）/ Scoring / Mine
-│                         # 压入三页：Process / Teaching / Materials，隐藏页签
+├── pages/                # 页签两页：Home（三级漏斗 + 入口 + 心态/支持资源/预期）/ Mine
+│                         # 压入四页：Process / Scoring / Teaching / Materials，隐藏页签
 ├── components/           # AppBar / TabBar / SectionView（按块渲染小节）
 └── routes.ts             # 路由路径与页签的唯一来源
 tests/                    # 集成测试：按候选人动线驱动整个 App（见 tests/README.md）
