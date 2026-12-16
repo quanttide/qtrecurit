@@ -600,17 +600,359 @@
   margin: 0 0 6px;
 }
 
-/* ===== 申请页 ===== */
+/* ===== 申请页（考核模式选择表单） ===== */
 
-.applyBlock {
-  margin: 18px 0 24px;
+.applyPage {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-h);
 }
 
-.applyBlock h3 {
+.applyHeader {
+  text-align: center;
+  padding: 18px 0 10px;
+}
+
+.applyHeader h1 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text-h);
+  line-height: 1.4;
+}
+
+.applyHeader p {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.applyPage .card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.applyPage .card h2 {
+  margin: 0 0 12px;
   font-size: 16px;
   font-weight: 700;
   color: var(--text-h);
-  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.applyPage .card h2 .num {
+  background: var(--accent);
+  color: #fff;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.applyPage .funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.applyPage .fStep {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--code-bg);
+  font-size: 14px;
+  color: var(--text)
+}
+
+.applyPage .fStep b {
+  color: var(--text-h);
+}
+
+.applyPage .fStep span {
+  color: var(--text);
+  font-size: 12.5px;
+  display: block;
+  margin-top: 2px;
+}
+
+.applyPage .arrow {
+  text-align: center;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.applyPage .modes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.applyPage .mode {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: 0.15s;
+  background: var(--card-bg);
+  color: var(--text-h);
+}
+
+.applyPage .mode:hover {
+  border-color: var(--accent-border);
+}
+
+.applyPage .mode.on {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.applyPage .mode .t {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.applyPage .mode .t b {
+  font-size: 15px;
+}
+
+.applyPage .mode .tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.applyPage .mode.on .tag {
+  background: var(--accent);
+  color: #fff;
+}
+
+.applyPage .modeDesc {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 12.8px;
+  color: var(--text);
+}
+
+.applyPage .mode ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.applyPage label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-h);
+  margin: 10px 0 4px;
+  font-weight: 500;
+}
+
+.applyPage label .req,
+.applyPage .req {
+  color: #dc2626;
+}
+
+.applyPage input,
+.applyPage textarea,
+.applyPage select {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--card-bg);
+  color: var(--text-h);
+}
+
+.applyPage textarea {
+  min-height: 74px;
+  resize: vertical;
+}
+
+.applyPage input:focus,
+.applyPage textarea:focus,
+.applyPage select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.applyPage .hint {
+  font-size: 11.5px;
+  color: var(--text);
+  margin-top: 3px;
+}
+
+.applyPage .dyn {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--code-bg);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+.applyPage .dyn.show {
+  display: block;
+}
+
+.applyPage .dyn h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+.applyPage .dyn .tip {
+  font-size: 12px;
+  color: #b45309;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  padding: 7px 9px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.applyPage .dynEmpty {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.applyPage .row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.applyPage .row > div {
+  flex: 1;
+  min-width: 140px;
+}
+
+.applyPage .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.applyPage .chip {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  cursor: pointer;
+  background: var(--card-bg);
+  color: var(--text-h);
+}
+
+.applyPage .chip.on {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.applyPage .btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.applyPage .btns button {
+  flex: 1;
+  min-width: 120px;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.applyPage .b1 {
+  background: var(--accent);
+  color: #fff;
+}
+
+.applyPage .b2 {
+  background: var(--card-bg);
+  color: var(--accent);
+  border: 1px solid var(--accent) !important;
+}
+
+.applyPage .b3 {
+  background: var(--code-bg);
+  color: var(--text-h);
+}
+
+.applyPage .out {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+.applyPage .out h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #93c5fd;
+}
+
+.applyPage .out .outTo {
+  margin-top: 10px;
+}
+
+.applyPage .out pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12.5px;
+  line-height: 1.7;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  margin: 0;
+}
+
+.applyPage .ok {
+  color: #047857;
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+
+.applyPage .miss {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.applyPage .foot {
+  font-size: 11.5px;
+  color: var(--text);
+  text-align: center;
+  padding: 8px 0 20px;
+  line-height: 1.7;
 }
 
 /* ===== 岗位（数据来自 Provider /positions） ===== */

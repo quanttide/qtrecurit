@@ -44,7 +44,7 @@ describe('深链与错链', () => {
 
   it('打错地址不白屏，落回申请页', () => {
     const u = openApp('/no-such-page')
-    u.seeHeading('报名方式')
+    u.seeHeading('量潮招聘 · 考核模式选择')
     expect(u.url()).toBe('/')
     expect(u.tabs()).toEqual(['申请', '我的'])
   })

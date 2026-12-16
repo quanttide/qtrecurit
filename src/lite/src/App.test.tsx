@@ -6,8 +6,12 @@ import App from './App'
 // 冒烟：页签两页、帮助压入四页必须渲染出内容。锁屏（坏 import、渲染期崩溃、内容定位失败）会在这里失败
 describe('页面渲染冒烟', () => {
   const routes = [
-    { path: '/', text: '报名方式' },
-    { path: '/', text: /recurit@quanttide\.cn/ },
+    { path: '/', text: '量潮招聘 · 考核模式选择' },
+    { path: '/', text: '三级漏斗' },
+    { path: '/', text: '选择考核模式' },
+    { path: '/', text: '基本信息' },
+    { path: '/', text: '工作计划书（按模式）' },
+    { path: '/', text: '生成报名邮件' },
     { path: '/process', text: '「微型创业」式考核' },
     { path: '/process', text: '具体的考核过程' },
     { path: '/process', text: '了解动态' },
@@ -56,17 +60,6 @@ describe('页面渲染冒烟', () => {
     window.history.pushState({}, '', '/whatever')
     render(<App />)
     await act(async () => {})
-    expect(screen.getAllByText('报名方式').length).toBeGreaterThan(0)
-  })
-
-  it('申请页出考核说明入口', async () => {
-    window.history.pushState({}, '', '/')
-    render(<App />)
-    await act(async () => {})
-    const nav = screen.getByRole('navigation', { name: '考核说明' })
-    expect(nav).toHaveTextContent('具体的考核过程')
-    expect(nav).toHaveTextContent('评估标准与结果')
-    expect(nav).toHaveTextContent('课堂模式考核标准')
-    expect(nav).toHaveTextContent('投递材料')
+    expect(screen.getAllByText(/考核模式选择/).length).toBeGreaterThan(0)
   })
 })
