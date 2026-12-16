@@ -247,6 +247,9 @@ func TestCandidate_CreateAndQuery(t *testing.T) {
 	if v["created_at"] == nil || v["updated_at"] == nil {
 		t.Error("expected created_at/updated_at timestamps")
 	}
+	if v["query_token_issued_at"] == nil || v["query_token_expires_at"] == nil {
+		t.Error("expected query token issued/expires timestamps")
+	}
 
 	// 候选人凭查询凭证查看自己的档案
 	resp, v = doJSONAuth(t, "GET", srv.URL+"/candidates/"+id, token, "")
@@ -301,6 +304,111 @@ func TestCandidate_Me(t *testing.T) {
 	resp, _ = doJSON(t, "GET", srv.URL+"/me", "")
 	if resp.StatusCode != http.StatusUnauthorized {
 		t.Errorf("missing token status: got %d, want 401", resp.StatusCode)
+	}
+}
+
+func TestCandidate_QueryTokenLifecycle(t *testing.T) {
+	srv := newTestServer(t)
+
+	resp, v := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"赵六"}`)
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("create status: got %d, want 201", resp.StatusCode)
+	}
+	id, _ := v["id"].(string)
+	oldToken, _ := v["query_token"].(string)
+
+	// 重新签发：旧凭证立即失效，新凭证可用
+	resp, v = doJSONAdmin(t, "POST", srv.URL+"/candidates/"+id+"/query-token", "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("rotate status: got %d, want 200, body %v", resp.StatusCode, v)
+	}
+	newToken, _ := v["query_token"].(string)
+	if newToken == "" || newToken == oldToken {
+		t.Fatalf("rotate must issue a new token, got %q", newToken)
+	}
+	resp, _ = doJSONAuth(t, "GET", srv.URL+"/me", oldToken, "")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("old token after rotate: got %d, want 401", resp.StatusCode)
+	}
+	resp, _ = doJSONAuth(t, "GET", srv.URL+"/me", newToken, "")
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("new token after rotate: got %d, want 200", resp.StatusCode)
+	}
+
+	// 撤销：凭证立即失效
+	resp, _ = doJSONAdmin(t, "DELETE", srv.URL+"/candidates/"+id+"/query-token", "")
+	if resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("revoke status: got %d, want 204", resp.StatusCode)
+	}
+	resp, v = doJSONAuth(t, "GET", srv.URL+"/me", newToken, "")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("revoked token: got %d, want 401", resp.StatusCode)
+	}
+	if detail, _ := v["error"].(map[string]any); detail["code"] != "QUERY_TOKEN_REVOKED" {
+		t.Errorf("revoked code = %v, want QUERY_TOKEN_REVOKED", detail["code"])
+	}
+
+	// 撤销后可重新签发
+	resp, v = doJSONAdmin(t, "POST", srv.URL+"/candidates/"+id+"/query-token", "")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("rotate after revoke status: got %d, want 200", resp.StatusCode)
+	}
+	resp, _ = doJSONAuth(t, "GET", srv.URL+"/me", v["query_token"].(string), "")
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("token after reissue: got %d, want 200", resp.StatusCode)
+	}
+}
+
+func TestCandidate_QueryTokenExpired(t *testing.T) {
+	seed := `{"records":{"c1":{"id":"c1","name":"过期","query_token":"expired-token","query_token_issued_at":"2026-01-01T00:00:00Z","query_token_expires_at":"2026-01-02T00:00:00Z","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}}}`
+	srv := newTestServerWithOptions(t, Options{Auth: newFakeAuth(t)}, map[string]string{"candidates.json": seed})
+
+	resp, v := doJSONAuth(t, "GET", srv.URL+"/me", "expired-token", "")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("expired token status: got %d, want 401", resp.StatusCode)
+	}
+	if detail, _ := v["error"].(map[string]any); detail["code"] != "QUERY_TOKEN_EXPIRED" {
+		t.Errorf("expired code = %v, want QUERY_TOKEN_EXPIRED", detail["code"])
+	}
+}
+
+func TestCandidate_UpdatePreservesQueryToken(t *testing.T) {
+	srv := newTestServer(t)
+
+	resp, v := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"钱七"}`)
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("create status: got %d, want 201", resp.StatusCode)
+	}
+	id, _ := v["id"].(string)
+	token, _ := v["query_token"].(string)
+
+	// 普通更新不覆盖查询凭证生命周期
+	resp, _ = doJSONAdmin(t, "PUT", srv.URL+"/candidates/"+id, `{"name":"钱七","level":"实习生"}`)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("update status: got %d, want 200", resp.StatusCode)
+	}
+	resp, _ = doJSONAuth(t, "GET", srv.URL+"/me", token, "")
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("token after update: got %d, want 200", resp.StatusCode)
+	}
+}
+
+func TestCandidate_GetCandidateBinding(t *testing.T) {
+	srv := newTestServer(t)
+
+	resp, a := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"甲"}`)
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("create A status: got %d, want 201", resp.StatusCode)
+	}
+	resp, b := doJSONAdmin(t, "POST", srv.URL+"/candidates", `{"name":"乙"}`)
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("create B status: got %d, want 201", resp.StatusCode)
+	}
+
+	// 甲的凭证不能查乙的档案
+	resp, _ = doJSONAuth(t, "GET", srv.URL+"/candidates/"+b["id"].(string), a["query_token"].(string), "")
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("cross-candidate token: got %d, want 401", resp.StatusCode)
 	}
 }
 

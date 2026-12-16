@@ -22,6 +22,7 @@ go run ./cmd/server
 | `QTRECURIT_LOG_FORMAT` | `text` | 日志格式，`text` 或 `json` |
 | `QTRECURIT_CORS_ORIGINS` | 空 | 允许跨域读取的浏览器来源，逗号分隔（如 `https://lite.recurit.quanttide.com`） |
 | `QTRECURIT_API_BASE_URL` | `https://api.quanttide.com` | API 网关基址；内部写入端点经 `<base>/qtcloud-auth` 核对身份 |
+| `QTRECURIT_QUERY_TOKEN_TTL` | `2160h` | 候选人查询凭证有效期（Go duration，默认 90 天） |
 
 ## API
 
@@ -40,12 +41,14 @@ go run ./cmd/server
 | Candidates | `GET /candidates/{id}` | 查询凭证 | 候选人凭查询凭证查看自己的档案 |
 | Candidates | `GET /me` | 查询凭证 | 候选人只凭查询凭证查看自己的档案 |
 | Candidates | `PUT/DELETE /candidates/{id}` | 身份云管理员 | 候选人更新 / 删除（内部，`Authorization: Bearer`） |
+| Candidates | `POST /candidates/{id}/query-token` | 身份云管理员 | 重新签发查询凭证（旧凭证立即失效） |
+| Candidates | `DELETE /candidates/{id}/query-token` | 身份云管理员 | 撤销当前查询凭证 |
 
 考评标准是透明公开的基础——无需登录即可读。考核说明 `assessments` 的小节形状（`Section / Block / Item / Tier`）与 `src/lite/src/models/assessment.ts` 一致，页面可直接消费；种子由 `scripts/sync-provider-data.mjs` 从 Lite 载荷生成。
 
 候选人档案的评估字段与信任字段同构（统一 `records` 记录单元），筛选评估的产出即信任档案的记录。
 
-候选人查询：创建候选人时自动签发 `query_token`，候选人访问自己的档案时在请求头携带 `Authorization: Bearer <query_token>`；凭证缺失或无效返回 `401`。推荐浏览器端使用 `GET /me`（不需要候选人 id）。详细用法见 `docs/usage.md`。
+候选人查询：创建候选人时自动签发 `query_token`，候选人访问自己的档案时在请求头携带 `Authorization: Bearer <query_token>`；凭证缺失、无效、过期或已撤销返回 `401`。推荐浏览器端使用 `GET /me`（不需要候选人 id）。凭证有效期由 `QTRECURIT_QUERY_TOKEN_TTL` 控制，支持重新签发与撤销；详细用法见 `docs/usage.md`。
 
 ## 架构说明
 

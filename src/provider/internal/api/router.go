@@ -3,6 +3,7 @@ package api
 import (
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/quanttide/qtrecurit-provider/internal/store"
 	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
@@ -14,6 +15,8 @@ type Options struct {
 	CORSOrigins []string
 	// Auth 是 qtcloud-auth 身份云客户端；内部写入端点经 /userinfo 核对 role=admin。
 	Auth *identity.Client
+	// QueryTokenTTL 是候选人查询凭证有效期；零值按 90 天。
+	QueryTokenTTL time.Duration
 }
 
 // NewRouter 组装全部路由与中间件。路径不带 /api/v1 之类版本前缀。
@@ -21,7 +24,11 @@ func NewRouter(st store.Store, opts Options) http.Handler {
 	policyHandler := NewPolicyHandler(st)
 	criterionHandler := NewCriterionHandler(st)
 	assessmentHandler := NewAssessmentHandler(st)
-	candidateHandler := NewCandidateHandler(st)
+	queryTokenTTL := opts.QueryTokenTTL
+	if queryTokenTTL <= 0 {
+		queryTokenTTL = 90 * 24 * time.Hour
+	}
+	candidateHandler := NewCandidateHandler(st, queryTokenTTL)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", Health)
@@ -40,6 +47,8 @@ func NewRouter(st store.Store, opts Options) http.Handler {
 	mux.HandleFunc("GET /candidates/{id}", candidateHandler.GetCandidate)
 	mux.HandleFunc("PUT /candidates/{id}", requireAdmin(opts.Auth, candidateHandler.UpdateCandidate))
 	mux.HandleFunc("DELETE /candidates/{id}", requireAdmin(opts.Auth, candidateHandler.DeleteCandidate))
+	mux.HandleFunc("POST /candidates/{id}/query-token", requireAdmin(opts.Auth, candidateHandler.RotateQueryToken))
+	mux.HandleFunc("DELETE /candidates/{id}/query-token", requireAdmin(opts.Auth, candidateHandler.RevokeQueryToken))
 	mux.HandleFunc("GET /me", candidateHandler.GetMe)
 
 	return corsMiddleware(opts.CORSOrigins, mux)

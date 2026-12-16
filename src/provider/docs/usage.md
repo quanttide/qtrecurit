@@ -40,6 +40,8 @@ go run ./cmd/server
 | GET | `/me` | 候选人只凭查询凭证查看自己的档案（推荐 Lite 使用） |
 | PUT | `/candidates/{id}` | 更新候选人（内部，身份云管理员） |
 | DELETE | `/candidates/{id}` | 删除候选人（内部，身份云管理员） |
+| POST | `/candidates/{id}/query-token` | 重新签发查询凭证（内部，身份云管理员） |
+| DELETE | `/candidates/{id}/query-token` | 撤销当前查询凭证（内部，身份云管理员） |
 
 内部写入端点：携带 `Authorization: Bearer <access_token>`，经 qtcloud-auth `/userinfo` 核对 `role=admin`；缺失/无效返回 `401`，非管理员返回 `403`，身份云不可用返回 `502`。
 
@@ -105,7 +107,15 @@ curl http://localhost:8000/me \
   -H 'Authorization: Bearer 9c1b...'
 ```
 
-也可按 id 查询 `GET /candidates/{id}`。响应不会回显 `query_token`；凭证缺失或无效时返回 `401`。
+也可按 id 查询 `GET /candidates/{id}`。响应不会回显 `query_token`；凭证缺失、无效、过期或已撤销时返回 `401`。
+
+### 查询凭证生命周期
+
+- 创建候选人时自动签发，默认 90 天过期（`QTRECURIT_QUERY_TOKEN_TTL` 可配）。
+- `POST /candidates/{id}/query-token` 重新签发：旧凭证立即失效，新凭证只返回一次。
+- `DELETE /candidates/{id}/query-token` 撤销当前凭证；重复撤销幂等。
+- 删除候选人后，原凭证随档案一起失效。
+- 普通 `PUT /candidates/{id}` 更新不覆盖查询凭证生命周期。
 
 ## 运行测试
 

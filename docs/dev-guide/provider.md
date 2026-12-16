@@ -9,6 +9,8 @@
 - `GET /assessments/{id}` 的 `id` 即 `section.name`（如 `tiers`、`scoring`）。
 - `GET /me` 只凭 `Authorization: Bearer <query_token>` 返回候选人档案，不需要候选人 id。
 - 候选人自查询响应不回显 `query_token`。
+- 查询凭证有生命周期：创建时记录签发/过期时间，支持重新签发与撤销；过期/撤销返回 `401`（`QUERY_TOKEN_EXPIRED` / `QUERY_TOKEN_REVOKED`）。
+- `GET /candidates/{id}` 必须校验凭证与候选人 id 绑定一致，不能用甲的凭证查乙的档案。
 - 错误体统一为 `{"error":{"code":"...","message":"..."}}`；身份云错误沿用 toolkit 的 `token_revoked` / `token_expired` / `authorization_required` / `auth_upstream_unavailable`。
 
 ## 2. 鉴权验收

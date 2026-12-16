@@ -38,8 +38,9 @@ func main() {
 	auth.HTTPClient = &http.Client{Timeout: 15 * time.Second}
 
 	router := api.NewRouter(st, api.Options{
-		CORSOrigins: cfg.CORS.Origins,
-		Auth:        auth,
+		CORSOrigins:   cfg.CORS.Origins,
+		Auth:          auth,
+		QueryTokenTTL: cfg.QueryTokenTTL,
 	})
 	handler := loggingMiddleware(router)
 

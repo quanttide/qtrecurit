@@ -44,6 +44,8 @@ output "apigateway_apis" {
     "qtrecurit-candidate → GET /qtrecurit/candidates/{id} → /candidates/{id}",
     "qtrecurit-candidate-put → PUT /qtrecurit/candidates/{id} → /candidates/{id}",
     "qtrecurit-candidate-delete → DELETE /qtrecurit/candidates/{id} → /candidates/{id}",
+    "qtrecurit-candidate-query-token → POST /qtrecurit/candidates/{id}/query-token → /candidates/{id}/query-token",
+    "qtrecurit-candidate-query-token-revoke → DELETE /qtrecurit/candidates/{id}/query-token → /candidates/{id}/query-token",
     "qtrecurit-me → GET /qtrecurit/me → /me",
   ]
 }

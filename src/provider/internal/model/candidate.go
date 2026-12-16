@@ -16,6 +16,12 @@ type Candidate struct {
 	// 对外返回候选人档案时不带回该字段（omitempty）。
 	QueryToken string `json:"query_token,omitempty"`
 
+	// QueryTokenIssuedAt / QueryTokenExpiresAt / QueryTokenRevokedAt 是查询凭证生命周期。
+	// 过期或撤销后凭证立即失效；空 ExpiresAt 表示旧数据未设过期时间（兼容）。
+	QueryTokenIssuedAt  string `json:"query_token_issued_at,omitempty"`
+	QueryTokenExpiresAt string `json:"query_token_expires_at,omitempty"`
+	QueryTokenRevokedAt string `json:"query_token_revoked_at,omitempty"`
+
 	// Level 是考核分层：实训生 / 实习生 / 长期共建者 / 短期打手。
 	Level string `json:"level"`
 

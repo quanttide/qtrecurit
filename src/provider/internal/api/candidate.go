@@ -20,11 +20,12 @@ import (
 // 候选人查询：GET /me 或 GET /candidates/{id} 凭查询凭证（Authorization: Bearer）
 // 查看自己的档案；路径不带 id 时用 /me（凭证即身份，推荐 Lite 使用）。
 type CandidateHandler struct {
-	store store.Store
+	store         store.Store
+	queryTokenTTL time.Duration
 }
 
-func NewCandidateHandler(st store.Store) *CandidateHandler {
-	return &CandidateHandler{store: st}
+func NewCandidateHandler(st store.Store, queryTokenTTL time.Duration) *CandidateHandler {
+	return &CandidateHandler{store: st, queryTokenTTL: queryTokenTTL}
 }
 
 func (h *CandidateHandler) ListCandidates(w http.ResponseWriter, r *http.Request) {
@@ -54,11 +55,14 @@ func (h *CandidateHandler) CreateCandidate(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	now := time.Now().UTC().Format(time.RFC3339)
-	cand.CreatedAt = now
-	cand.UpdatedAt = now
-	// 查询凭证由 Provider 签发，客户端不可自定。
+	now := time.Now().UTC()
+	cand.CreatedAt = now.Format(time.RFC3339)
+	cand.UpdatedAt = cand.CreatedAt
+	// 查询凭证由 Provider 签发，客户端不可自定；带签发时间与过期时间。
 	cand.QueryToken = generateQueryToken()
+	cand.QueryTokenIssuedAt = cand.CreatedAt
+	cand.QueryTokenExpiresAt = now.Add(h.queryTokenTTL).Format(time.RFC3339)
+	cand.QueryTokenRevokedAt = ""
 
 	data, err := json.Marshal(cand)
 	if err != nil {
@@ -101,10 +105,9 @@ func (h *CandidateHandler) GetCandidate(w http.ResponseWriter, r *http.Request) 
 		WriteError(w, "INTERNAL_ERROR", "failed to parse candidate", http.StatusInternalServerError)
 		return
 	}
-	// 候选人凭查询凭证查看自己的档案；凭证无效一律 401。
-	token := bearerToken(r)
-	if token == "" || !tokenEqual(token, cand.QueryToken) {
-		WriteError(w, "UNAUTHORIZED", "invalid query token", http.StatusUnauthorized)
+	// 候选人凭查询凭证查看自己的档案；凭证无效、过期或已撤销一律 401。
+	if ok, code := queryTokenStatus(cand, bearerToken(r), time.Now().UTC()); !ok {
+		WriteError(w, code, "invalid query token", http.StatusUnauthorized)
 		return
 	}
 	WriteJSON(w, sanitizeCandidate(cand), http.StatusOK)
@@ -133,11 +136,82 @@ func (h *CandidateHandler) GetMe(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, cand := range candidates {
 		if tokenEqual(token, cand.QueryToken) {
+			if ok, code := queryTokenStatus(cand, token, time.Now().UTC()); !ok {
+				WriteError(w, code, "invalid query token", http.StatusUnauthorized)
+				return
+			}
 			WriteJSON(w, sanitizeCandidate(cand), http.StatusOK)
 			return
 		}
 	}
 	WriteError(w, "UNAUTHORIZED", "invalid query token", http.StatusUnauthorized)
+}
+
+// RotateQueryToken 重新签发查询凭证：旧凭证立即失效，返回新凭证（只此一次）。
+func (h *CandidateHandler) RotateQueryToken(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	data, err := h.store.Get("candidates", id)
+	if err != nil {
+		WriteError(w, "NOT_FOUND", "candidate not found", http.StatusNotFound)
+		return
+	}
+	var cand model.Candidate
+	if err := json.Unmarshal(data, &cand); err != nil {
+		slog.Error("parse candidate", "error", err)
+		WriteError(w, "INTERNAL_ERROR", "failed to parse candidate", http.StatusInternalServerError)
+		return
+	}
+
+	now := time.Now().UTC()
+	cand.QueryToken = generateQueryToken()
+	cand.QueryTokenIssuedAt = now.Format(time.RFC3339)
+	cand.QueryTokenExpiresAt = now.Add(h.queryTokenTTL).Format(time.RFC3339)
+	cand.QueryTokenRevokedAt = ""
+	cand.UpdatedAt = cand.QueryTokenIssuedAt
+
+	payload, err := json.Marshal(cand)
+	if err != nil {
+		slog.Error("encode candidate", "error", err)
+		WriteError(w, "INTERNAL_ERROR", "failed to encode data", http.StatusInternalServerError)
+		return
+	}
+	if err := h.store.Update("candidates", id, payload); err != nil {
+		WriteError(w, "NOT_FOUND", "candidate not found", http.StatusNotFound)
+		return
+	}
+	WriteJSON(w, cand, http.StatusOK)
+}
+
+// RevokeQueryToken 撤销当前查询凭证；重复撤销幂等。
+func (h *CandidateHandler) RevokeQueryToken(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	data, err := h.store.Get("candidates", id)
+	if err != nil {
+		WriteError(w, "NOT_FOUND", "candidate not found", http.StatusNotFound)
+		return
+	}
+	var cand model.Candidate
+	if err := json.Unmarshal(data, &cand); err != nil {
+		slog.Error("parse candidate", "error", err)
+		WriteError(w, "INTERNAL_ERROR", "failed to parse candidate", http.StatusInternalServerError)
+		return
+	}
+
+	now := time.Now().UTC().Format(time.RFC3339)
+	cand.QueryTokenRevokedAt = now
+	cand.UpdatedAt = now
+
+	payload, err := json.Marshal(cand)
+	if err != nil {
+		slog.Error("encode candidate", "error", err)
+		WriteError(w, "INTERNAL_ERROR", "failed to encode data", http.StatusInternalServerError)
+		return
+	}
+	if err := h.store.Update("candidates", id, payload); err != nil {
+		WriteError(w, "NOT_FOUND", "candidate not found", http.StatusNotFound)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // sanitizeCandidate 去掉查询凭证，避免在候选人自查询响应里回显凭证。
@@ -154,23 +228,59 @@ func tokenEqual(a, b string) bool {
 	return subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
 }
 
+// queryTokenStatus 校验查询凭证：匹配、未撤销、未过期。
+// 空 ExpiresAt 表示旧数据未设过期时间（兼容）。
+func queryTokenStatus(cand model.Candidate, token string, now time.Time) (bool, string) {
+	if token == "" || !tokenEqual(token, cand.QueryToken) {
+		return false, "UNAUTHORIZED"
+	}
+	if cand.QueryTokenRevokedAt != "" {
+		return false, "QUERY_TOKEN_REVOKED"
+	}
+	if cand.QueryTokenExpiresAt != "" {
+		expiresAt, err := time.Parse(time.RFC3339, cand.QueryTokenExpiresAt)
+		if err != nil || !now.Before(expiresAt) {
+			return false, "QUERY_TOKEN_EXPIRED"
+		}
+	}
+	return true, ""
+}
+
 func (h *CandidateHandler) UpdateCandidate(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
+	data, err := h.store.Get("candidates", id)
+	if err != nil {
+		WriteError(w, "NOT_FOUND", "candidate not found", http.StatusNotFound)
+		return
+	}
+	var existing model.Candidate
+	if err := json.Unmarshal(data, &existing); err != nil {
+		slog.Error("parse candidate", "error", err)
+		WriteError(w, "INTERNAL_ERROR", "failed to parse candidate", http.StatusInternalServerError)
+		return
+	}
+
 	var cand model.Candidate
 	if err := json.NewDecoder(r.Body).Decode(&cand); err != nil {
 		WriteError(w, "INVALID_INPUT", "invalid request body", http.StatusBadRequest)
 		return
 	}
 	cand.ID = id
+	cand.CreatedAt = existing.CreatedAt
 	cand.UpdatedAt = time.Now().UTC().Format(time.RFC3339)
+	// 查询凭证生命周期只由签发/撤销接口管理，普通更新不覆盖。
+	cand.QueryToken = existing.QueryToken
+	cand.QueryTokenIssuedAt = existing.QueryTokenIssuedAt
+	cand.QueryTokenExpiresAt = existing.QueryTokenExpiresAt
+	cand.QueryTokenRevokedAt = existing.QueryTokenRevokedAt
 
-	data, err := json.Marshal(cand)
+	payload, err := json.Marshal(cand)
 	if err != nil {
 		slog.Error("encode candidate", "error", err)
 		WriteError(w, "INTERNAL_ERROR", "failed to encode data", http.StatusInternalServerError)
 		return
 	}
-	if err := h.store.Update("candidates", id, data); err != nil {
+	if err := h.store.Update("candidates", id, payload); err != nil {
 		WriteError(w, "NOT_FOUND", "candidate not found", http.StatusNotFound)
 		return
 	}

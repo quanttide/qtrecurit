@@ -2,6 +2,13 @@
 
 ## [未发布]
 
+## [0.1.0-alpha.3] - 2026-12-16
+
+### 新增
+
+- 查询凭证生命周期：创建时记录签发/过期时间（`QTRECURIT_QUERY_TOKEN_TTL`，默认 90 天），支持 `POST /candidates/{id}/query-token` 重新签发与 `DELETE /candidates/{id}/query-token` 撤销；过期/撤销返回 `401`（`QUERY_TOKEN_EXPIRED` / `QUERY_TOKEN_REVOKED`）
+- 普通 `PUT /candidates/{id}` 更新不再覆盖查询凭证生命周期
+
 ## [0.1.0-alpha.2] - 2026-12-16
 
 ### 新增

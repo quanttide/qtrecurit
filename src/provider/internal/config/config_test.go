@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestMain(m *testing.M) {
@@ -14,6 +15,7 @@ func TestMain(m *testing.M) {
 	os.Unsetenv("QTRECURIT_LOG_FORMAT")
 	os.Unsetenv("QTRECURIT_API_BASE_URL")
 	os.Unsetenv("QTRECURIT_CORS_ORIGINS")
+	os.Unsetenv("QTRECURIT_QUERY_TOKEN_TTL")
 	os.Exit(m.Run())
 }
 
@@ -92,6 +94,7 @@ func TestLoad_EnvOverrides(t *testing.T) {
 	os.Setenv("QTRECURIT_LOG_FORMAT", "json")
 	os.Setenv("QTRECURIT_API_BASE_URL", "https://api.example.com")
 	os.Setenv("QTRECURIT_CORS_ORIGINS", "https://lite.recurit.quanttide.com, https://studio.recurit.quanttide.com")
+	os.Setenv("QTRECURIT_QUERY_TOKEN_TTL", "720h")
 	defer func() {
 		os.Unsetenv("QTRECURIT_ADDR")
 		os.Unsetenv("QTRECURIT_STORE_DRIVER")
@@ -100,6 +103,7 @@ func TestLoad_EnvOverrides(t *testing.T) {
 		os.Unsetenv("QTRECURIT_LOG_FORMAT")
 		os.Unsetenv("QTRECURIT_API_BASE_URL")
 		os.Unsetenv("QTRECURIT_CORS_ORIGINS")
+		os.Unsetenv("QTRECURIT_QUERY_TOKEN_TTL")
 	}()
 
 	cfg, err := Load("")
@@ -123,6 +127,9 @@ func TestLoad_EnvOverrides(t *testing.T) {
 	}
 	if got := cfg.AuthBase(); got != "https://api.example.com/qtcloud-auth" {
 		t.Errorf("auth base: got %q, want %q", got, "https://api.example.com/qtcloud-auth")
+	}
+	if cfg.QueryTokenTTL != 720*time.Hour {
+		t.Errorf("query token ttl: got %v, want 720h", cfg.QueryTokenTTL)
 	}
 	if len(cfg.CORS.Origins) != 2 || cfg.CORS.Origins[0] != "https://lite.recurit.quanttide.com" || cfg.CORS.Origins[1] != "https://studio.recurit.quanttide.com" {
 		t.Errorf("cors origins: got %v", cfg.CORS.Origins)
