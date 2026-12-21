@@ -600,6 +600,75 @@
   margin: 0 0 6px;
 }
 
+.minePage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mineQuery {
+  display: flex;
+  flex-direction: column;
+}
+
+.mineHeading {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.mineQuery label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.mineQuery input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card-bg);
+  color: var(--text-h);
+  font-size: 14px;
+}
+
+.mineQuery .btns {
+  display: flex;
+  gap: 8px;
+}
+
+.mineQuery .b1 {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.mineQuery .b1:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.mineQuery .miss {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+
+.mineResult {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
 /* ===== 申请页（考核模式选择表单） ===== */
 
 .applyPage {
@@ -949,10 +1018,21 @@
   margin: 0;
 }
 
-.applyPage .ok {
-  color: #047857;
-  font-size: 12.5px;
-  margin-top: 8px;
+.applyPage .out.result p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.applyPage .out.result code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  color: #fbbf24;
+  word-break: break-all;
+}
+
+.applyPage .out.result .resultHint {
+  margin-top: 10px;
+  color: #93c5fd;
 }
 
 .applyPage .miss {

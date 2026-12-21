@@ -37,10 +37,17 @@ func NewRouter(st store.Store, opts Options) http.Handler {
 	mux.HandleFunc("GET /positions", positionHandler.ListPositions)
 	mux.HandleFunc("GET /positions/{id}", positionHandler.GetPosition)
 
-	// 申请 API：提交公开（Lite 表单），内部读取与审核需管理员
+	// 申请 API：提交公开（Lite 表单），成功后回显查询凭证；
+	// 带 ?token= 的详情读是报名者本人查询（不需要管理员），无 token 仍是管理员接口
 	mux.HandleFunc("POST /applications", applicationHandler.CreateApplication)
 	mux.HandleFunc("GET /applications", requireAdmin(opts.Auth, applicationHandler.ListApplications))
-	mux.HandleFunc("GET /applications/{id}", requireAdmin(opts.Auth, applicationHandler.GetApplication))
+	mux.HandleFunc("GET /applications/{id}", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Has("token") {
+			applicationHandler.GetApplicationByQueryToken(w, r)
+			return
+		}
+		requireAdmin(opts.Auth, applicationHandler.GetApplication)(w, r)
+	})
 	mux.HandleFunc("PUT /applications/{id}", requireAdmin(opts.Auth, applicationHandler.UpdateApplication))
 	mux.HandleFunc("DELETE /applications/{id}", requireAdmin(opts.Auth, applicationHandler.DeleteApplication))
 

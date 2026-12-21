@@ -284,6 +284,14 @@ func TestApplications_CreateStandardPublic(t *testing.T) {
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("create status: got %d, want 201, body %v", resp.StatusCode, v)
 	}
+	if tok, _ := v["queryToken"].(string); tok == "" {
+		t.Fatalf("queryToken must be returned on create, body %v", v)
+	}
+	appBody, ok := v["application"].(map[string]any)
+	if !ok {
+		t.Fatalf("application must be nested object, body %v", v)
+	}
+	v = appBody
 	id, _ := v["id"].(string)
 	if id == "" || id == "fake-id" {
 		t.Fatalf("id = %q, want server-generated id", id)
@@ -371,6 +379,11 @@ func TestApplications_CreateByMode(t *testing.T) {
 			if resp.StatusCode != http.StatusCreated {
 				t.Fatalf("create status: got %d, want 201, body %v", resp.StatusCode, v)
 			}
+			appBody, ok := v["application"].(map[string]any)
+			if !ok {
+				t.Fatalf("application must be nested object, body %v", v)
+			}
+			v = appBody
 			if v["status"] != "submitted" {
 				t.Errorf("status = %v, want submitted", v["status"])
 			}
@@ -441,7 +454,8 @@ func TestApplications_FilterAndGet(t *testing.T) {
 		if resp.StatusCode != http.StatusCreated {
 			t.Fatalf("create: got %d, body %v", resp.StatusCode, v)
 		}
-		return v["id"].(string)
+		appBody, _ := v["application"].(map[string]any)
+		return appBody["id"].(string)
 	}
 	id1 := create(`{"mode":"标准模式","name":"张三","email":"zhangsan@example.com","work_plan":{"directions":["量潮数据"],"task":"t"}}`)
 	create(`{"mode":"众包模式","name":"李四","email":"lisi@example.com","work_plan":{"course":"c","expected_referrals":3}}`)
@@ -492,7 +506,8 @@ func TestApplications_UpdateReviewAndDelete(t *testing.T) {
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("create status: got %d, want 201", resp.StatusCode)
 	}
-	id := v["id"].(string)
+	appBody, _ := v["application"].(map[string]any)
+	id := appBody["id"].(string)
 
 	// 审核状态与备注可更新；申请正文不可改写
 	resp, v = doJSONAdmin(t, "PUT", srv.URL+"/applications/"+id, `{"name":"改名","status":"reviewing","review_note":"安排面谈"}`)

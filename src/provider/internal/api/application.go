@@ -12,10 +12,11 @@ import (
 	"github.com/quanttide/qtrecurit-provider/internal/store"
 )
 
-// ApplicationHandler 提供申请提交与内部管理 API。
+// ApplicationHandler 提供申请提交、本人查询与内部管理 API。
 //
-// POST /applications 公开，供 Lite 申请表单直接提交；
-// 列表、详情、审核状态更新与删除需要管理员认证。
+// POST /applications 公开，供 Lite 申请表单直接提交，并回显一次性查询凭证 queryToken；
+// 本人凭 ?token= 可读自己的那一条申请（凭证错、缺或 id 不存在一律同一个 404）；
+// 列表、详情（无 token 时）、审核状态更新与删除需要管理员认证。
 type ApplicationHandler struct {
 	store store.Store
 }
@@ -32,7 +33,15 @@ var (
 	allowedStatuses   = map[string]bool{"submitted": true, "reviewing": true, "accepted": true, "rejected": true}
 )
 
-// CreateApplication 接收 Lite 表单提交。服务端字段（id/status/review_note/时间戳）始终由服务端生成。
+// createApplicationResponse 是公开提交的响应：申请正文保持原字段，
+// 另外附带只回显这一次的本人查询凭证 queryToken。
+type createApplicationResponse struct {
+	Application model.Application `json:"application"`
+	QueryToken  string            `json:"queryToken"`
+}
+
+// CreateApplication 接收 Lite 表单提交。服务端字段（id/status/review_note/时间戳）始终由服务端生成；
+// 成功后回显一次性查询凭证，供报名者本人读取这条申请。
 func (h *ApplicationHandler) CreateApplication(w http.ResponseWriter, r *http.Request) {
 	var app model.Application
 	if err := json.NewDecoder(r.Body).Decode(&app); err != nil {
@@ -43,6 +52,13 @@ func (h *ApplicationHandler) CreateApplication(w http.ResponseWriter, r *http.Re
 	normalizeApplication(&app)
 	if msg := validateApplication(app); msg != "" {
 		WriteError(w, "VALIDATION_ERROR", msg, http.StatusBadRequest)
+		return
+	}
+
+	token, err := newQueryToken()
+	if err != nil {
+		slog.Error("generate query token", "error", err)
+		WriteError(w, "INTERNAL_ERROR", "failed to create application", http.StatusInternalServerError)
 		return
 	}
 
@@ -69,7 +85,15 @@ func (h *ApplicationHandler) CreateApplication(w http.ResponseWriter, r *http.Re
 	if !h.saveApplication(w, app) {
 		return
 	}
-	WriteJSON(w, app, http.StatusCreated)
+	if err := saveQueryToken(h.store, app.ID, token); err != nil {
+		slog.Error("save query token", "error", err)
+		if delErr := h.store.Delete("applications", app.ID); delErr != nil {
+			slog.Error("rollback application", "error", delErr)
+		}
+		WriteError(w, "INTERNAL_ERROR", "failed to create application", http.StatusInternalServerError)
+		return
+	}
+	WriteJSON(w, createApplicationResponse{Application: app, QueryToken: token}, http.StatusCreated)
 }
 
 // ListApplications 返回申请列表，支持 ?mode= 与 ?status= 过滤。
@@ -118,6 +142,37 @@ func (h *ApplicationHandler) GetApplication(w http.ResponseWriter, r *http.Reque
 	if err := json.Unmarshal(data, &app); err != nil {
 		slog.Error("parse application", "error", err)
 		WriteError(w, "INTERNAL_ERROR", "failed to parse application", http.StatusInternalServerError)
+		return
+	}
+	WriteJSON(w, app, http.StatusOK)
+}
+
+// GetApplicationByQueryToken 是报名者本人查询：凭创建时回显的 queryToken 读自己的那一条申请。
+// 凭证错、凭证空、凭证不属于该 id、或 id 不存在，一律回同一个 404（同形同体），
+// 不泄露「id 存不存在」或「凭证对不对」。
+func (h *ApplicationHandler) GetApplicationByQueryToken(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	token := r.URL.Query().Get("token")
+
+	storedHash, err := lookupQueryTokenHash(h.store, id)
+	if err != nil {
+		slog.Error("lookup query token", "error", err)
+		WriteError(w, "NOT_FOUND", "application not found", http.StatusNotFound)
+		return
+	}
+	if !queryTokenMatches(token, storedHash) {
+		WriteError(w, "NOT_FOUND", "application not found", http.StatusNotFound)
+		return
+	}
+	data, err := h.store.Get("applications", id)
+	if err != nil {
+		WriteError(w, "NOT_FOUND", "application not found", http.StatusNotFound)
+		return
+	}
+	var app model.Application
+	if err := json.Unmarshal(data, &app); err != nil {
+		slog.Error("parse application", "error", err)
+		WriteError(w, "NOT_FOUND", "application not found", http.StatusNotFound)
 		return
 	}
 	WriteJSON(w, app, http.StatusOK)
