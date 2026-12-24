@@ -2,7 +2,7 @@
 # provider（qtrecurit 招募/评估数据面）—— 阿里云 FC 3.0 容器部署
 #
 # 持久化走对象存储驱动：QTRECURIT_STORE_DRIVER=oss、_STORE_PATH=桶名、_STORE_KEY=键前缀。
-# 驱动实现在 src/provider/internal/store/ossstore.go：一个集合一个对象，整对象覆盖写。
+# 驱动由 quanttide-core 的 storage 提供（src/provider/internal/store/store.go）：一个集合一个对象，整对象覆盖写。
 # 凭证按案例集约定经 QTCLOUD_OSS_* 注入函数环境变量（静态 AK/SK 会明文落 tfstate，
 # 注释写明，后续换角色注入）。
 # ============================================================

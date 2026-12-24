@@ -22,11 +22,6 @@ def _run_sync(script: str) -> subprocess.CompletedProcess:
     )
 
 
-def test_provider_seed_in_sync_with_sources():
-    """Provider 种子：考核由 Lite 载荷生成、岗位广告面由 Site 岗位正本生成，--check 必须通过。"""
-    proc = _run_sync("sync-provider-data.mjs")
-    assert proc.returncode == 0, proc.stderr
-
 
 def test_studio_assets_in_sync_with_lite():
     """Studio 资产由 Lite 载荷生成，--check 必须通过。"""

@@ -10,6 +10,10 @@ func TestMain(m *testing.M) {
 	os.Unsetenv("QTRECURIT_ADDR")
 	os.Unsetenv("QTRECURIT_STORE_DRIVER")
 	os.Unsetenv("QTRECURIT_STORE_PATH")
+	os.Unsetenv("QTRECURIT_STORE_KEY")
+	os.Unsetenv("QTCLOUD_OSS_ENDPOINT")
+	os.Unsetenv("QTCLOUD_OSS_ACCESS_KEY_ID")
+	os.Unsetenv("QTCLOUD_OSS_ACCESS_KEY_SECRET")
 	os.Unsetenv("QTRECURIT_LOG_LEVEL")
 	os.Unsetenv("QTRECURIT_LOG_FORMAT")
 	os.Unsetenv("QTRECURIT_API_BASE_URL")
@@ -86,8 +90,12 @@ func TestLoad_InvalidJSON(t *testing.T) {
 
 func TestLoad_EnvOverrides(t *testing.T) {
 	os.Setenv("QTRECURIT_ADDR", ":7000")
-	os.Setenv("QTRECURIT_STORE_DRIVER", "file")
-	os.Setenv("QTRECURIT_STORE_PATH", "/data/db")
+	os.Setenv("QTRECURIT_STORE_DRIVER", "oss")
+	os.Setenv("QTRECURIT_STORE_PATH", "qtrecurit-provider")
+	os.Setenv("QTRECURIT_STORE_KEY", "qtrecurit")
+	os.Setenv("QTCLOUD_OSS_ENDPOINT", "oss-cn-shanghai.aliyuncs.com")
+	os.Setenv("QTCLOUD_OSS_ACCESS_KEY_ID", "ak-id")
+	os.Setenv("QTCLOUD_OSS_ACCESS_KEY_SECRET", "ak-secret")
 	os.Setenv("QTRECURIT_LOG_LEVEL", "warn")
 	os.Setenv("QTRECURIT_LOG_FORMAT", "json")
 	os.Setenv("QTRECURIT_API_BASE_URL", "https://api.example.com")
@@ -96,6 +104,10 @@ func TestLoad_EnvOverrides(t *testing.T) {
 		os.Unsetenv("QTRECURIT_ADDR")
 		os.Unsetenv("QTRECURIT_STORE_DRIVER")
 		os.Unsetenv("QTRECURIT_STORE_PATH")
+		os.Unsetenv("QTRECURIT_STORE_KEY")
+		os.Unsetenv("QTCLOUD_OSS_ENDPOINT")
+		os.Unsetenv("QTCLOUD_OSS_ACCESS_KEY_ID")
+		os.Unsetenv("QTCLOUD_OSS_ACCESS_KEY_SECRET")
 		os.Unsetenv("QTRECURIT_LOG_LEVEL")
 		os.Unsetenv("QTRECURIT_LOG_FORMAT")
 		os.Unsetenv("QTRECURIT_API_BASE_URL")
@@ -109,8 +121,17 @@ func TestLoad_EnvOverrides(t *testing.T) {
 	if cfg.Server.Addr != ":7000" {
 		t.Errorf("addr: got %q, want %q", cfg.Server.Addr, ":7000")
 	}
-	if cfg.Store.Path != "/data/db" {
-		t.Errorf("store path: got %q, want %q", cfg.Store.Path, "/data/db")
+	if cfg.Store.Path != "qtrecurit-provider" {
+		t.Errorf("store path: got %q, want %q", cfg.Store.Path, "qtrecurit-provider")
+	}
+	if cfg.Store.Key != "qtrecurit" {
+		t.Errorf("store key: got %q, want %q", cfg.Store.Key, "qtrecurit")
+	}
+	if cfg.Store.Endpoint != "oss-cn-shanghai.aliyuncs.com" {
+		t.Errorf("oss endpoint: got %q", cfg.Store.Endpoint)
+	}
+	if cfg.Store.AccessKeyID != "ak-id" || cfg.Store.AccessKeySecret != "ak-secret" {
+		t.Errorf("oss credentials: got %q / %q", cfg.Store.AccessKeyID, cfg.Store.AccessKeySecret)
 	}
 	if cfg.Log.Level != "warn" {
 		t.Errorf("log level: got %q, want %q", cfg.Log.Level, "warn")

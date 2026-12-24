@@ -70,6 +70,15 @@ func Load(path string) (*Config, error) {
 	if v := os.Getenv("QTRECURIT_STORE_KEY"); v != "" {
 		cfg.Store.Key = v
 	}
+	if v := os.Getenv("QTCLOUD_OSS_ENDPOINT"); v != "" {
+		cfg.Store.Endpoint = v
+	}
+	if v := os.Getenv("QTCLOUD_OSS_ACCESS_KEY_ID"); v != "" {
+		cfg.Store.AccessKeyID = v
+	}
+	if v := os.Getenv("QTCLOUD_OSS_ACCESS_KEY_SECRET"); v != "" {
+		cfg.Store.AccessKeySecret = v
+	}
 	if v := os.Getenv("QTRECURIT_LOG_LEVEL"); v != "" {
 		cfg.Log.Level = v
 	}

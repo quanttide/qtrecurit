@@ -5,7 +5,7 @@ package model
 //
 // 契约先行：字段与 docs/api-references/provider.md 的 Policy / Criterion 契约一致，
 // 与 Studio 数据模型同源。policy 与 assessment 承载长文（content），
-// criterion 承载细则（description）。公开的政策与筛选标准种子待策展，当前留空。
+// criterion 承载细则（description）。公开的政策与筛选标准待策展，当前留空。
 
 // Policy 是政策：知识提炼链产物（政策列表、状态承载、主题总结）的公开化展示。
 type Policy struct {

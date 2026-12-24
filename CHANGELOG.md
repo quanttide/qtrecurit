@@ -4,6 +4,7 @@
 
 ### Added
 
+- Provider 移除仓库内种子数据并引入 quanttide-core / quanttide-auth 库：存储驱动改用 core 的 storage（`file` / `oss`，OSS 经 `QTCLOUD_OSS_*` 接入），集合仍按快照格式落盘无需迁移；种子文件与同步脚本删除，岗位数据以对象存储为准（provider v0.2.0-alpha.1）
 - Lite 落地人才端原型（`data/roadmap/qtrecurit/prototype-talent.html`）：底部页签改为应聘 / 履历 / 设置，应聘页展示投递资格、能力画像、匹配岗位与岗位详情弹层，履历页展示成果时间线，设置页展示连接状态与开关；数据为原型样例（`models/talent.ts`）；申请表与我的改为压入页（`/apply`、`/mine`）；投递进入申请表并预填具体岗位（lite v0.2.0-alpha.3）
 - Provider 新增申请 API 并可直接接收 Lite 申请表单：`POST /applications` 公开提交，内部管理员接口 `GET/PUT/DELETE /applications` 与 `GET /applications/{id}`；删除考核说明读取与查询凭证/候选人自服务旧接口，候选人详情改管理员鉴权（provider v0.1.0-rc.1）
 - Lite 申请页改为考核模式选择纯表单工具，生成/复制/重置报名邮件；底部页签收拢为申请 / 我的，删除考核台与岗位页签（lite v0.2.0-alpha.1）

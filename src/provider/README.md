@@ -17,7 +17,11 @@ go run ./cmd/server
 |:-----|:-------|:-----|
 | `QTRECURIT_ADDR` | `:8000` | 监听地址 |
 | `QTRECURIT_STORE_DRIVER` | `file` | 存储驱动（`file` / `oss`，`s3` 为别名） |
-| `QTRECURIT_STORE_PATH` | `data` | 数据存储目录 |
+| `QTRECURIT_STORE_PATH` | `data` | 存储路径：file 驱动为目录，oss 驱动为桶名 |
+| `QTRECURIT_STORE_KEY` | 空 | oss 对象键前缀（集合按 `{key}/{collection}.json` 存对象） |
+| `QTCLOUD_OSS_ENDPOINT` | `oss-cn-hangzhou.aliyuncs.com` | 对象存储接入点（oss 驱动） |
+| `QTCLOUD_OSS_ACCESS_KEY_ID` | 空 | 对象存储 AccessKey ID（oss 驱动必填） |
+| `QTCLOUD_OSS_ACCESS_KEY_SECRET` | 空 | 对象存储 AccessKey Secret（oss 驱动必填） |
 | `QTRECURIT_LOG_LEVEL` | `info` | 日志级别 |
 | `QTRECURIT_LOG_FORMAT` | `text` | 日志格式，`text` 或 `json` |
 | `QTRECURIT_CORS_ORIGINS` | 空 | 允许跨域访问的浏览器来源，逗号分隔（如 `https://lite.recurit.quanttide.com`） |
@@ -35,7 +39,7 @@ go run ./cmd/server
 | Criteria | `GET /criteria` | 否 | 筛选标准列表（只读） |
 | Criteria | `GET /criteria/{id}` | 否 | 筛选标准详情 |
 | Positions | `GET /positions` | 否 | 岗位列表（后台数据保留，只读） |
-| Positions | `GET /positions/{id}` | 否 | 岗位详情（`id` 即种子键） |
+| Positions | `GET /positions/{id}` | 否 | 岗位详情（`id` 即岗位语义键） |
 | Applications | `POST /applications` | 否 | Lite 申请表单提交（公开写，服务端生成 id/status/时间戳） |
 | Applications | `GET /applications` | 身份云管理员 | 申请列表（支持 `?mode=` / `?status=` 过滤） |
 | Applications | `GET /applications/{id}` | 身份云管理员 | 申请详情 |
@@ -53,7 +57,7 @@ go run ./cmd/server
 
 Provider 只做两件事：
 
-1. **持久化** — 接收 Lite 申请表单与内部写入数据，存入本地 JSON 文件或对象存储（`file` / `oss` 驱动，参照 qtadmin provider 模式）
+1. **持久化** — 接收 Lite 申请表单与内部写入数据，存入本地 JSON 文件或对象存储（驱动由 quanttide-core 的 `storage` 提供，`file` / `oss` 两种，OSS 按 `QTCLOUD_OSS_*` 接入）
 2. **权限控制** — 申请提交公开；内部读写端点经 qtcloud-auth `/userinfo` 核对身份，要求 `role=admin`，不另立独立 Token
 
 CLI 负责采集（邮件拉取、漏斗分析、知识提炼链）并加工整理，然后通过 API 写入 Provider。Provider 不重复造数据。

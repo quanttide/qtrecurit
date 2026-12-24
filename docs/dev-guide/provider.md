@@ -28,9 +28,8 @@
 
 ## 4. 数据验收
 
-- 岗位广告面正本是 Site 的 `src/site/src/data/positions.ts`；Provider 种子由 `scripts/sync-provider-data.mjs` 生成，不手抄正文。
-- `node scripts/sync-provider-data.mjs --check` 通过；`node scripts/sync-studio-data.mjs --check` 通过。
-- 种子对象已上传到 `oss://qtrecurit-provider/qtrecurit/assessments.json` 与 `oss://qtrecurit-provider/qtrecurit/positions.json`，桶内对象与本地种子一致；种子一致性由 `internal/api` 的种子守卫测试把关（键名、契约形状、考核小节引用、岗位职责非空）。
+- 仓库内不存种子数据；岗位数据存对象存储 `oss://qtrecurit-provider/qtrecurit/positions.json`（广告面正本为 Site 的 `src/site/src/data/positions.ts`，Provider 不手抄正文）。
+- `node scripts/sync-studio-data.mjs --check` 通过。
 - 申请记录保存在 `applications` 集合，与 `candidates` 分开；何时转为候选人由内部决定，接口不自动合并。
 - 岗位数据保留，`GET /positions` 与 `GET /positions/{id}` 不删。
 
@@ -51,7 +50,6 @@ go build ./... && go vet ./... && go test ./...
 gofmt -l internal cmd
 
 cd ../..
-node scripts/sync-provider-data.mjs --check
 node scripts/sync-studio-data.mjs --check
 
 cd manifests/terraform

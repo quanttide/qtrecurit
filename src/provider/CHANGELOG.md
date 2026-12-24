@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [Unreleased]
+
+### 新增
+
+- 引入 `quanttide-core`：持久层改用 core 的 `storage`（`file` / `oss` 驱动，OSS 驱动在 `storage/oss` 子包 blank import）；集合仍按快照格式落盘（一个集合一个 `{key}/{collection}.json` 对象），数据形状与对象键不变，已有数据无需迁移；OSS 连接信息经 `QTCLOUD_OSS_*` 读入配置。
+
+### 删除
+
+- 移除仓库内全部种子数据：`seed/assessments.json`、`seed/positions.json` 与种子守卫测试 `internal/api/seed_test.go`；`scripts/sync-provider-data.mjs` 一并删除，岗位数据以对象存储 `oss://qtrecurit-provider/qtrecurit/positions.json` 为准。
+
+### 变更
+
+- `quanttide-auth-toolkit` 升级到 `v0.1.2`（行为不变）。
+
 ## [0.1.0-rc.2] - 2026-12-21
 
 ### 新增

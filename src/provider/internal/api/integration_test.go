@@ -184,14 +184,14 @@ func TestCriteria_WriteNotAllowed(t *testing.T) {
 // TestPositions_Contract 验证岗位契约：证据要求与考核映射的字段形状——
 // gate:true 与 record_types 保留，空 evidence 保持 []（不是 null），空 assessment 映射不输出字段。
 func TestPositions_Contract(t *testing.T) {
-	seed := `{"records":{
+	fixture := `{"records":{
 		"data-engineer":{"id":"data-engineer","name":"数据工程师","employer":"qtacademy","employment":"实习","category":"技术类","duty":"负责系统架构设计、软件编程、算法开发、技术创新及相关技术支持工作。","assessment":{},"evidence":[
 			{"id":"paid-task","title":"客户付费任务","record_types":["考核沉淀"],"gate":true},
 			{"id":"client-review","title":"客户好评","record_types":["历史行为"]}
 		]},
 		"architect":{"id":"architect","name":"架构师","employer":"qttech","assessment":{},"evidence":[]}
 	}}`
-	srv := newTestServerWithOptions(t, Options{}, map[string]string{"positions.json": seed})
+	srv := newTestServerWithOptions(t, Options{}, map[string]string{"positions.json": fixture})
 
 	resp, err := http.Get(srv.URL + "/positions")
 	if err != nil {

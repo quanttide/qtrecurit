@@ -192,7 +192,7 @@ Authorization: Bearer <admin access_token>
 
 ## 岗位（只读，后台数据保留）
 
-岗位数据保留在 Provider，供后台与后续内部端使用；Lite 申请页不再读取岗位接口。岗位是证据的记账单位：招聘门户（site）讲清楚的是广告面（职责、薪酬），Provider 承载的是证据目标面——这个岗位走哪条考核路径、认什么证据。两面在同一个契约里：广告面字段由 site 岗位正本同步进种子，证据目标面字段在种子维护。
+岗位数据保留在 Provider，供后台与后续内部端使用；Lite 申请页不再读取岗位接口。岗位是证据的记账单位：招聘门户（site）讲清楚的是广告面（职责、薪酬），Provider 承载的是证据目标面——这个岗位走哪条考核路径、认什么证据。两面在同一个契约里：广告面字段以 site 岗位正本为准，证据目标面字段在 Provider 维护。
 
 ### 岗位契约
 
@@ -208,7 +208,7 @@ EvidenceRequirement { id, title, description?, record_types, gate? }
 
 | 字段 | 说明 |
 |---|---|
-| `id` | 语义键（如 `data-engineer`），兼种子键与路由 id |
+| `id` | 语义键（如 `data-engineer`），兼数据键与路由 id |
 | `name` | 岗位名 |
 | `employer` | 雇主 id（招聘门户 employers 的键：`qttech` / `qtacademy`） |
 | `employment` | 用工类型（全职 / 实习 / 兼职），广告面字段 |
@@ -235,7 +235,7 @@ GET /positions
 GET /positions/{id}
 ```
 
-返回 `Position[]` / 单个 `Position`；`id` 即种子键；不存在返回 `404`。正本分两层：广告面字段（`name` / `employer` / `employment` / `category` / `duty` / `salary`）来自 site 的 `src/site/src/data/positions.ts`，由 `scripts/sync-provider-data.mjs` 生成进 `src/provider/seed/positions.json`；`assessment` 映射与 `evidence` 清单为 Provider 专属字段，留空表示待明确项、不放假数据，同步时按 id 保留。线上数据桶：`oss://qtrecurit-provider/qtrecurit/positions.json`（与考核种子同桶，改内容 = 传对象，不发版本）。
+返回 `Position[]` / 单个 `Position`；`id` 即岗位语义键；不存在返回 `404`。正本分两层：广告面字段（`name` / `employer` / `employment` / `category` / `duty` / `salary`）以 site 的 `src/site/src/data/positions.ts` 为准；`assessment` 映射与 `evidence` 清单为 Provider 专属字段，留空表示待明确项、不放假数据。岗位数据存对象存储 `oss://qtrecurit-provider/qtrecurit/positions.json`（改内容 = 传对象，不发版本）。
 
 ## 政策与筛选标准（只读）
 
@@ -336,7 +336,7 @@ Lite 改为纯申请表单后，以下旧接口删除：
 | `GET /assessments` | 删除 | 规则说明在 site，Lite 不二次呈现，无在线消费方 |
 | `GET /assessments/{id}` | 删除 | 同上 |
 
-同步从 `Candidate` 契约中删除 `query_token`、`query_token_issued_at`、`query_token_expires_at`、`query_token_revoked_at` 字段。`GET /positions`、`GET /positions/{id}` 与岗位种子数据保留，不删。
+同步从 `Candidate` 契约中删除 `query_token`、`query_token_issued_at`、`query_token_expires_at`、`query_token_revoked_at` 字段。`GET /positions`、`GET /positions/{id}` 与岗位数据保留，不删。
 
 ## 健康检查
 

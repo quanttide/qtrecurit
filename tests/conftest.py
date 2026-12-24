@@ -1,6 +1,6 @@
 """qtrecurit 端到端测试夹具：Lite → Provider 的真实链路。
 
-- Provider：Go 二进制跑在随机端口，file store 载入种子，CORS 允许 Lite 来源。
+- Provider：Go 二进制跑在随机端口，file store 空库或注入测试夹具，CORS 允许 Lite 来源。
 - Lite：用真实的 Vite 构建产物（VITE_QTRECURIT_API_BASE_URL 指向本地 Provider），
   由静态服务器托管，真浏览器（Chrome headless）打开页面验证数据来自 Provider。
 - 候选人流程：内部写入经 qtcloud-auth /userinfo 核对 role=admin，
@@ -27,8 +27,6 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 PROVIDER_DIR = ROOT / "src" / "provider"
 LITE_DIR = ROOT / "src" / "lite"
-SEED_FILE = PROVIDER_DIR / "seed" / "assessments.json"
-POSITIONS_SEED_FILE = PROVIDER_DIR / "seed" / "positions.json"
 LITE_ASSESSMENT_DIR = ROOT / "src" / "lite" / "data" / "assessment"
 STUDIO_ASSESSMENT_DIR = ROOT / "src" / "studio" / "assets" / "assessment"
 
@@ -139,7 +137,7 @@ def provider_binary(tmp_path_factory) -> Path:
 
 @pytest.fixture
 def provider_factory(provider_binary, fake_auth, tmp_path):
-    """返回 start(query_token_ttl) 的工厂：起 Provider 实例（file store 载入 Lite 种子，
+    """返回 start(query_token_ttl) 的工厂：起 Provider 实例（file store 空库，
     身份云指向假身份云），teardown 统一收尾。"""
     started: list[tuple[subprocess.Popen, object]] = []
 
@@ -152,13 +150,11 @@ def provider_factory(provider_binary, fake_auth, tmp_path):
         index = len(started)
         store_dir = tmp_path / f"store-{index}"
         store_dir.mkdir()
-        shutil.copy(SEED_FILE, store_dir / "assessments.json")
-        shutil.copy(POSITIONS_SEED_FILE, store_dir / "positions.json")
         if positions_extra:
             positions_file = store_dir / "positions.json"
-            data = json.loads(positions_file.read_text())
-            data["records"].update(positions_extra)
-            positions_file.write_text(json.dumps(data, ensure_ascii=False, indent=2))
+            positions_file.write_text(
+                json.dumps({"records": positions_extra}, ensure_ascii=False, indent=2)
+            )
 
         port = _free_port()
         env = os.environ.copy()

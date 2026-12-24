@@ -121,9 +121,9 @@ func TestApplicationContract(t *testing.T) {
 	}
 }
 
-// TestCriteriaFieldsAlignWithSeedData 验证模型字段与种子数据 records 同构：
+// TestCriteriaFieldsContract 验证模型字段与只读资源契约同构：
 // 每条记录只含 id/title/content|description/status。
-func TestCriteriaFieldsAlignWithSeedData(t *testing.T) {
+func TestCriteriaFieldsContract(t *testing.T) {
 	policy := Policy{ID: "p", Title: "t", Content: "c", Status: "s"}
 	data, _ := json.Marshal(policy)
 	var fields map[string]any
