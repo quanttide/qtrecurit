@@ -14,17 +14,22 @@ function readMatch(text: Text) {
   return (content: string) => (typeof text === 'string' ? content.includes(text) : text.test(content))
 }
 
-// 点控件按可访问名字精确匹配：屏幕上的按钮与链接各有各的标签，用户点的就是那个标签
+// 点控件按可访问名字精确匹配：屏幕上的按钮、链接与开关各有各的标签，用户点的就是那个标签
 function findClickable(name: Text): HTMLElement {
   const links = screen.queryAllByRole('link', { name })
   const buttons = screen.queryAllByRole('button', { name })
-  const hits = links.length > 0 ? links : buttons
-  const role = links.length > 0 ? '链接' : '按钮'
+  const switches = screen.queryAllByRole('switch', { name })
+  const hits = links.length > 0 ? links : buttons.length > 0 ? buttons : switches
+  const role = links.length > 0 ? '链接' : buttons.length > 0 ? '按钮' : '开关'
   if (hits.length === 1) return hits[0]
   if (hits.length > 1) {
     throw new Error(`屏幕上的${role}「${name}」有 ${hits.length} 个，用户点不到唯一目标`)
   }
-  const available = [...screen.queryAllByRole('link'), ...screen.queryAllByRole('button')]
+  const available = [
+    ...screen.queryAllByRole('link'),
+    ...screen.queryAllByRole('button'),
+    ...screen.queryAllByRole('switch'),
+  ]
     .map((el) => el.textContent?.trim() || el.getAttribute('aria-label') || '')
     .filter(Boolean)
   throw new Error(`屏幕上点不到「${name}」；现在可点的是：${available.join('、') || '（一个都没有）'}`)

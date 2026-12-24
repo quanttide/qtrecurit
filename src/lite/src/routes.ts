@@ -1,24 +1,28 @@
 // 路由路径与链接地址的唯一来源
 export const ROUTE_PATHS = {
-  applyment: '/',
-  scoring: '/scoring',
+  apply: '/',
+  resume: '/resume',
+  settings: '/settings',
+  applyment: '/apply',
   mine: '/mine',
   process: '/process',
+  scoring: '/scoring',
   teaching: '/teaching',
   materials: '/materials',
 } as const
 
-// 底部导航两个页签（顺序即导航顺序：申请、我的）
-// 评分不单独成页签——评估标准与评分规则是申请页的压入页
+// 底部导航三个页签（顺序即导航顺序：应聘、履历、设置）
+// 申请表、我的与四个帮助页是压入页，按微信惯例隐藏页签
 export const TABS = [
-  { path: ROUTE_PATHS.applyment, label: '申请', icon: 'applyment' },
-  { path: ROUTE_PATHS.mine, label: '我的', icon: 'mine' },
+  { path: ROUTE_PATHS.apply, label: '应聘', icon: 'apply' },
+  { path: ROUTE_PATHS.resume, label: '履历', icon: 'resume' },
+  { path: ROUTE_PATHS.settings, label: '设置', icon: 'settings' },
 ] as const
 
 export type TabIcon = (typeof TABS)[number]['icon']
 
-// 页签根路径显示底部导航；考核过程、评估标准、课堂模式、投递材料为压入页，按微信惯例隐藏页签
-const TAB_PATHS: string[] = [ROUTE_PATHS.applyment, ROUTE_PATHS.mine]
+// 页签根路径显示底部导航；申请表、我的、考核过程、评估标准、课堂模式、投递材料为压入页
+const TAB_PATHS: string[] = [ROUTE_PATHS.apply, ROUTE_PATHS.resume, ROUTE_PATHS.settings]
 
 export function isTabPath(pathname: string): boolean {
   return TAB_PATHS.includes(pathname)

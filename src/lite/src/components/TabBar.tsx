@@ -2,19 +2,13 @@ import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { TABS, isTabPath, type TabIcon } from '../routes'
 
-// 线性图标：申请=文档、我的=人形；当前页着色
+// 线性图标：应聘=公文包、履历=时间线、设置=齿轮；当前页着色
 const ICONS: Record<TabIcon, ReactNode> = {
-  applyment: (
+  apply: (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <rect x="4" y="7.5" width="16" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
       <path
-        d="M6 3.5h8l4 4v13H6z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M14 3.5v4h4M9 12h6M9 15.5h6"
+        d="M9 7.5v-2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 12.5h16"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.7"
@@ -22,11 +16,25 @@ const ICONS: Record<TabIcon, ReactNode> = {
       />
     </svg>
   ),
-  mine: (
+  resume: (
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-      <circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <circle cx="6" cy="7" r="1.6" fill="currentColor" />
+      <circle cx="6" cy="12" r="1.6" fill="currentColor" />
+      <circle cx="6" cy="17" r="1.6" fill="currentColor" />
       <path
-        d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"
+        d="M10 7h8M10 12h8M10 17h8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  ),
+  settings: (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path
+        d="M12 3.5v2.2M12 18.3v2.2M4.6 12h2.2M17.2 12h2.2M6.7 6.7l1.6 1.6M15.7 15.7l1.6 1.6M6.7 17.3l1.6-1.6M15.7 8.3l1.6-1.6"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.7"

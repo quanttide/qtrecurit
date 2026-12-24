@@ -61,9 +61,15 @@ const INITIAL_FORM: FormState = {
   clTime: '',
 }
 
+// 应聘页「投递」带岗位过来：/apply?job=…，作为「具体岗位」的初值
+function jobFromQuery(): string {
+  const search = typeof window === 'undefined' ? '' : window.location.search
+  return (new URLSearchParams(search).get('job') ?? '').trim()
+}
+
 function Applyment() {
   const [mode, setMode] = useState<Mode>('')
-  const [form, setForm] = useState<FormState>({ ...INITIAL_FORM, stdDirs: [] })
+  const [form, setForm] = useState<FormState>(() => ({ ...INITIAL_FORM, job: jobFromQuery(), stdDirs: [] }))
   const [missing, setMissing] = useState<string[]>([])
   const [generated, setGenerated] = useState<{ subject: string; body: string } | null>(null)
   const [okMessage, setOkMessage] = useState('')

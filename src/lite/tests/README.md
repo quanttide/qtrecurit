@@ -16,7 +16,7 @@
 |---|---|---|
 | 基础层 | `support/user.tsx` | 挂载整个 App，暴露 `openApp / see / click / type / clickBack / tabs / headings / href / url` |
 | 测试夹具 | `setup.ts` | 每个用例前后清空本地存储；申请页与帮助页为静态内容，不依赖网络 |
-| 用例层 | `user-journey.test.tsx` | 申请页报名方式、帮助页入口与我的 |
+| 用例层 | `user-journey.test.tsx` | 应聘页投递与详情、履历与设置、申请表的模式选择与邮件生成 |
 | 用例层 | `deep-link.test.tsx` | 深链直达、转发链接、打错地址 |
 
 下层不依赖上层，用例只调基础层。
