@@ -1,11 +1,8 @@
 # CHANGELOG
 
-## [0.2.0-alpha.1] - 2026-12-24
-
-### Changed
-- provider 的存储实现改为接入 core/auth 提供的 OSS 存储，同时移除原有的种子数据
-
 ## [Unreleased]
+
+## [0.2.0-alpha.1] - 2026-12-24
 
 ### 新增
 
