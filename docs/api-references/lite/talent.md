@@ -1,5 +1,7 @@
 # 人才端：应聘 / 履历 / 设置
 
+> 0.3.0 线目标：落地页 `/` 改为课题列表（见 [exam.md](exam.md)），应聘页的人才端原型不再是落地页；履历 / 设置保留。本文件记录现行 0.2.0 线。
+
 Lite 的三个页签根页，原型见 `data/roadmap/qtrecurit/prototype-talent.html`。三页当前按规定渲染原型样例内容（`src/lite/src/models/talent.ts`），不读取 Provider；岗位匹配、履历与设置接口接通后换数据来源，页面结构不变。
 
 ## 应聘
