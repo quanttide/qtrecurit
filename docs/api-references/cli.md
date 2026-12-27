@@ -2,7 +2,7 @@
 
 qtrecurit CLI 是数据采集管道 + 课题契约维护工具，不是考试流程的执行者：铁律「流程入手册，资产入代码」不变——题目契约是数据资产，可以进代码；答题 / 评审流程留在 Provider 与 Studio。
 
-> 本文件记录现行命令与 0.2.0 线（课题考试系统）目标命令；实现进度见 [src/cli/ROADMAP.md](../../src/cli/ROADMAP.md) 与 [TODO.md](../../src/cli/TODO.md)。
+> 本文件记录现行命令与 0.2.0 线（课题考试系统）目标命令；实现进度见 provider plan（`qtcloud-devops plan status --repo qtrecurit --scope cli`，正式版 `qtcloud-devops plan show -v v0.2.0 --repo qtrecurit --scope cli`）。
 
 ## 现行命令（`cli/v0.1.1`）
 

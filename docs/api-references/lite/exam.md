@@ -2,7 +2,7 @@
 
 Lite 在 0.3.0 线改为课题考试考生端：底部页签「课题 / 履历 / 设置」，落地页 `/` 是课题列表；考生匿名读题、报考课题、交卷，并在「我的考试」看状态与结果。
 
-> 本文件记 0.3.0 线的目标页面（规划），实现进度见 [src/lite/ROADMAP.md](../../../src/lite/ROADMAP.md) 与 [TODO.md](../../../src/lite/TODO.md)；现行 0.2.0 线界面见 [index.md](index.md)。
+> 本文件记 0.3.0 线的目标页面（规划），实现进度见 provider plan（`qtcloud-devops plan status --repo qtrecurit --scope lite`，正式版 `qtcloud-devops plan show -v v0.3.0 --repo qtrecurit --scope lite`）；现行 0.2.0 线界面见 [index.md](index.md)。
 
 地址：<https://lite.recurit.quanttide.com>
 

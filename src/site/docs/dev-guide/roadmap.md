@@ -1,6 +1,6 @@
 # ROADMAP — qtrecurit Site
 
-> 课题考试系统（site 0.5.0 线）的正式版规划见 [ROADMAP.md](../../ROADMAP.md)，预发布晋级见 [TODO.md](../../TODO.md)；本文保留现行历史说明与既有后续项。
+> 课题考试系统（site 0.5.0 线）的规划已迁至 provider plan（`qtcloud-devops plan status --repo qtrecurit --scope site`，正式版 `qtcloud-devops plan show -v v0.5.0 --repo qtrecurit --scope site`）；本文保留现行历史说明与既有后续项。
 
 qtrecurit Site 是**对外招聘门户**：招聘启事（岗位、考核、报名方式）与招聘数据的公开窗口。招聘的主语是雇主——每个雇主有独立页面，简介、岗位与应聘方式讲清楚，链接可直接转发。
 

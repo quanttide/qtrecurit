@@ -2,7 +2,7 @@
 
 Site 是**对外招聘门户**：招聘启事（岗位、考核、报名方式）与招聘数据的公开窗口。招聘的主语是雇主——每个雇主有独立页面，简介、岗位与应聘方式讲清楚，链接可直接转发。
 
-> 本文件记录现行页面、数据源与 0.5.0 线（课题考试系统）的目标变更；实现进度见 [src/site/ROADMAP.md](../../src/site/ROADMAP.md) 与 [TODO.md](../../src/site/TODO.md)。
+> 本文件记录现行页面、数据源与 0.5.0 线（课题考试系统）的目标变更；实现进度见 provider plan（`qtcloud-devops plan status --repo qtrecurit --scope site`，正式版 `qtcloud-devops plan show -v v0.5.0 --repo qtrecurit --scope site`）。
 
 ## 页面
 

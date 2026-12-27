@@ -2,7 +2,7 @@
 
 Studio 是评审 / 考核者工作台：管理员经 qtcloud-auth 登录（`role=admin`），从 Provider 读取报考、交卷、评审与候选人档案，按课题验收标准落判定。与 Lite 是同一套数据的两个视角：Lite 看自己，Studio 看全部。
 
-> 本文件记 0.3.0 线的目标页面（规划），实现进度见 [src/studio/ROADMAP.md](../../src/studio/ROADMAP.md) 与 [TODO.md](../../src/studio/TODO.md)。现行 0.2.0 只有「考核标准」只读页与「候选人」空态。
+> 本文件记 0.3.0 线的目标页面（规划），实现进度见 provider plan（`qtcloud-devops plan status --repo qtrecurit --scope studio`，正式版 `qtcloud-devops plan show -v v0.3.0 --repo qtrecurit --scope studio`）。现行 0.2.0 只有「考核标准」只读页与「候选人」空态。
 
 网关基址：`https://api.quanttide.com/qtrecurit`；本地可用 `QTRECURIT_API_BASE_URL` 覆盖。
 

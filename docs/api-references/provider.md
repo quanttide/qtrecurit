@@ -2,7 +2,7 @@
 
 qtrecurit provider 的 HTTP 接口清单。Provider 是招聘系统的数据面：Lite 的申请表单直接提交到 Provider，内部（Studio / CLI）读写候选人档案与考评记录；岗位定义仍保留在 Provider。实现位于 `src/provider`，路由组装见 `src/provider/internal/api/router.go`；验收规则见 `docs/dev-guide/provider.md`。
 
-> 本文同时登记现行契约（provider 0.2.0 线）与课题考试系统目标契约（provider 0.3.0 线，标题标注「目标」）。目标端点的实现见 [ROADMAP](../../src/provider/ROADMAP.md)，预发布推进见 [TODO](../../src/provider/TODO.md)；未上线前线上访问返回 404。
+> 本文同时登记现行契约（provider 0.2.0 线）与课题考试系统目标契约（provider 0.3.0 线，标题标注「目标」）。目标端点的实现进度见 provider plan（`qtcloud-devops plan status --repo qtrecurit --scope provider`，正式版 `qtcloud-devops plan show -v v0.3.0 --repo qtrecurit --scope provider`）；未上线前线上访问返回 404。
 
 ## 基址
 

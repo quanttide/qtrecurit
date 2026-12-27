@@ -33,6 +33,7 @@
 
 ### Docs
 
+- 课题考试系统规划（ROADMAP / TODO）迁入 provider plan：移除根与各 scope 的本地 `ROADMAP.md` / `TODO.md`，接口参考与 dev-guide 的实现进度改为指向 provider plan（`qtcloud-devops plan status --repo qtrecurit --scope <scope>`）
 - 过时状态清理：CLI README/roadmap「两端待建」→ Studio/Lite 已上线；Studio README「Provider 未上线」→ Provider v0.1.0-beta.1 已上线（未接的是 Studio）；Provider README 存储驱动改为 `file` / `oss`（`s3` 别名）；version.go 默认值改 `dev`（发布版本由 Dockerfile ldflags 注入镜像 tag）；criterion 注释改指 API 参考文档；provider API 参考错误示例改 `NOT_FOUND`
 - Site 文档按现行门户改写：README 与 `doc/index.md` 对齐六路由页面与雇主主语；`docs/dev-guide/roadmap.md` 去掉暂缓的多租户计划与悬空引用；`doc/screens/` 三篇标注暂缓
 - terraform README 补齐 provider（`fc.tf`）、修正 Studio 为考核者工作台、删除悬空 `deploy-parameters.md` 引用；AGENTS.md 标签格式补全各组件前缀
