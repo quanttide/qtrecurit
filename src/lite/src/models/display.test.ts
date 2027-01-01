@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { section } from './assessment'
 import type { Block } from './assessment'
-import { CORE_SKETCH, MATERIAL_EXAMPLES, MINE_STATUS, STEP_RESULTS, TEACHING_KEYS } from './display'
+import { CORE_SKETCH, HIRING_FLOW, MATERIAL_EXAMPLES, MINE_STATUS, STEP_RESULTS, TEACHING_KEYS } from './display'
 
 // 展示层数据的名称必须锚定正本：流程产出对齐考核过程五步、关键标注落在期末考四步上。
 // 正本改了这里会红；示意案例只做结构自检（有标题、有条目、挂在两节之后）。
@@ -15,6 +15,10 @@ function listOf(name: string) {
 }
 
 describe('展示层数据锚定正本', () => {
+  it('应聘四段流程：报名 → 笔试 → 面试 → Offer', () => {
+    expect(HIRING_FLOW.map(step => step.name)).toEqual(['报名', '笔试', '面试', 'Offer'])
+  })
+
   it('流程产出与考核过程五步逐一对应', () => {
     const names = listOf('process').map(item => item.name)
     expect(names).toEqual(['了解动态', '报名生产实习课程', '完成期末考', '申请面试', '试用观察'])

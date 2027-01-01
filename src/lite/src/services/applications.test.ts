@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ApplicationsError,
+  applicationStage,
   DEFAULT_API_BASE,
   NOT_FOUND_MESSAGE,
   getMyApplication,
@@ -149,5 +150,15 @@ describe('getMyApplication', () => {
     expect(fetchMock).not.toHaveBeenCalled()
     expect((error as ApplicationsError).kind).toBe('not_found')
     expect((error as ApplicationsError).message).toBe(NOT_FOUND_MESSAGE)
+  })
+})
+
+describe('applicationStage', () => {
+  it('按状态给出当前阶段与下一步', () => {
+    expect(applicationStage('submitted')).toEqual({ stage: '已提交', next: '待安排笔试' })
+    expect(applicationStage('reviewing')).toEqual({ stage: '笔试中', next: '等待笔试结果' })
+    expect(applicationStage('written_passed')).toEqual({ stage: '笔试通过', next: '可申请面试' })
+    expect(applicationStage('interviewing')).toEqual({ stage: '面试中', next: '等待面试结果' })
+    expect(applicationStage('accepted')).toEqual({ stage: 'Offer', next: 'Offer 已发' })
   })
 })

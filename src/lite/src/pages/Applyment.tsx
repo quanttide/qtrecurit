@@ -18,8 +18,6 @@ interface FormState {
   name: string
   email: string
   school: string
-  itype: string
-  jtype: string
   job: string
   stdDirs: string[]
   stdWhat: string
@@ -32,8 +30,6 @@ const INITIAL_FORM: FormState = {
   name: '',
   email: '',
   school: '',
-  itype: '实习',
-  jtype: '技术类',
   job: '',
   stdDirs: [],
   stdWhat: '',
@@ -77,7 +73,7 @@ function Applyment() {
     const errors: string[] = []
     if (!v(form.name)) errors.push('姓名')
     if (!v(form.email)) errors.push('邮箱')
-    if (!v(form.stdWhat)) errors.push('想做什么')
+    if (!v(form.stdWhat)) errors.push('客户与需求')
     return errors
   }
 
@@ -94,8 +90,8 @@ function Applyment() {
       name: v(form.name),
       email: v(form.email),
       school: v(form.school),
-      internship_type: v(form.itype) || '实习',
-      job_type: v(form.jtype),
+      internship_type: '实习',
+      job_type: '技术类',
       job_title: v(form.job),
       work_plan: workPlan,
     }
@@ -138,17 +134,15 @@ function Applyment() {
 
     const name = v(form.name)
     const email = v(form.email)
-    const itype = v(form.itype) || '实习'
-    const jtype = v(form.jtype)
     const job = v(form.job)
     const subject = `${MODE}-${name}`
     const dirs = form.stdDirs.length > 0 ? form.stdDirs.join('、') : '众包推广'
 
     let body = `收件人：recurit@quanttide.cn\n标题：${subject}\n\n`
     body += `姓名：${name}\n邮箱：${email}\n学校/单位：${v(form.school) || '—'}\n`
-    body += `意向实习类型：${itype}\n意向职务类型：${jtype}${job ? `（${job}）` : ''}\n`
+    body += `意向岗位：${job || '—'}\n`
     body += `考核模式：${MODE}\n\n—— 工作计划书 ——\n`
-    body += `方向：${dirs}\n想做什么：${v(form.stdWhat)}\n打算怎么做：${v(form.stdHow) || '—'}\n`
+    body += `方向：${dirs}\n客户与需求：${v(form.stdWhat)}\n打算怎么做：${v(form.stdHow) || '—'}\n`
     body += `量潮支持：${v(form.stdSup)}\n分成安排：${v(form.stdSplit) || '—'}\n`
     body += `\n（课题方案另发 hr@quanttide.com，与报名邮件同渠道；可申请1次、最多迭代3次）`
     body += `\n\n附件：简历、自荐信、工作计划书 各一份\n`
@@ -227,33 +221,7 @@ function Applyment() {
             />
           </div>
           <div>
-            <label htmlFor="apply-itype">意向实习类型</label>
-            <select
-              id="apply-itype"
-              value={form.itype}
-              onChange={(event) => setField('itype', event.target.value)}
-            >
-              <option value="实习">实习</option>
-            </select>
-          </div>
-        </div>
-        <div className="row">
-          <div>
-            <label htmlFor="apply-jtype">意向职务类型</label>
-            <select
-              id="apply-jtype"
-              value={form.jtype}
-              onChange={(event) => setField('jtype', event.target.value)}
-            >
-              <option>技术类</option>
-              <option>产品类</option>
-              <option>市场类</option>
-              <option>职能类</option>
-              <option>管理类</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="apply-job">具体岗位</label>
+            <label htmlFor="apply-job">意向岗位</label>
             <input
               id="apply-job"
               value={form.job}
@@ -261,11 +229,6 @@ function Applyment() {
             />
           </div>
         </div>
-      </section>
-
-      <section className="card">
-        <div className="cardHead">考核模式</div>
-        <p>{MODE}</p>
       </section>
 
       <section className="card">
@@ -285,7 +248,7 @@ function Applyment() {
           ))}
         </div>
         <label htmlFor="apply-std-what">
-          想做什么（客户与需求） <span className="req">*</span>
+          客户与需求 <span className="req">*</span>
         </label>
         <textarea
           id="apply-std-what"

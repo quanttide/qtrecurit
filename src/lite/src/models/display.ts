@@ -2,6 +2,14 @@
 // 步骤与环节的名称一律锚定 data/assessment 正本（display.test 兜底）；
 // 产出、关键标注与示意案例为本层新增文案，不进 data/assessment（那里保持与 site 逐句镜像）。
 
+// 应聘四段流程：报名 → 笔试 → 面试 → Offer
+export const HIRING_FLOW = [
+  { name: '报名', detail: '填写申请表，提交后拿到申请编号与查询凭证。' },
+  { name: '笔试', detail: '生产实习课程的期末考（微型创业），按课程六条验收标准判定。' },
+  { name: '面试', detail: '笔试通过后申请面试，面试看主动性、交付质量、沟通专业性与同伴评价。' },
+  { name: 'Offer', detail: '面试通过后发实习 Offer，进入试用。' },
+] as const
+
 // 考核过程五步的产出（名称锚定 process 小节列表项，顺序即流程顺序）
 export const STEP_RESULTS = [
   { name: '了解动态', result: '明确方向与需求' },

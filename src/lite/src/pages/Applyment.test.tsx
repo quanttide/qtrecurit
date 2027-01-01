@@ -17,7 +17,7 @@ async function fillStandardForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/姓名/), '张三')
   await user.type(screen.getByLabelText(/邮箱/), 'zhangsan@example.com')
   await user.click(screen.getByRole('button', { name: '量潮数据' }))
-  await user.type(screen.getByLabelText(/想做什么/), '完成客户数据分析任务')
+  await user.type(screen.getByLabelText(/客户与需求/), '完成客户数据分析任务')
 }
 
 describe('Applyment 提交落库', () => {
@@ -62,7 +62,7 @@ describe('Applyment 提交落库', () => {
 
     await user.click(screen.getByRole('button', { name: '提交申请' }))
 
-    expect(screen.getByRole('alert')).toHaveTextContent('请补全：姓名、邮箱、想做什么')
+    expect(screen.getByRole('alert')).toHaveTextContent('请补全：姓名、邮箱、客户与需求')
     await waitFor(() => expect(fetchMock).not.toHaveBeenCalled())
   })
 

@@ -70,15 +70,13 @@ function EmployerPage() {
       <section className="join-section" id="apply">
         <h2>应聘方式</h2>
         <p>
-          将个人简历（含基本信息、教育背景、科研/工作经历、发表论文等）发送至{' '}
-          <strong>{employer.applyEmail}</strong>，邮件主题注明
-          「{employer.subjectFormat}」。初审通过者将通知面试。
+          在量潮招聘 Lite 提交申请表：
+          <a href="https://lite.recurit.quanttide.com/apply">lite.recurit.quanttide.com/apply</a>
+          。提交后会拿到申请编号与查询凭证。
         </p>
-        {employer.id === 'qttech' && (
-          <p>
-            <Link to="/positions/application">查看简历和求职信要求 →</Link>
-          </p>
-        )}
+        <p>
+          <Link to="/positions/application">查看简历和求职信要求 →</Link>
+        </p>
       </section>
 
       {/* 量潮自营的实习考核与兼职流程；后续多雇主时改为按雇主配置 */}

@@ -1,11 +1,7 @@
-import { Link } from 'react-router-dom'
-import SectionView from '../components/SectionView'
 import { section } from '../models/assessment'
 import type { Block } from '../models/assessment'
-import { STEP_RESULTS } from '../models/display'
-import { ROUTE_PATHS } from '../routes'
+import { HIRING_FLOW } from '../models/display'
 
-// 从小节里取块：页面按块重组呈现，块内文字保持正本原文
 function pOf(blocks: Block[]) {
   return blocks.find((b): b is Extract<Block, { kind: 'p' }> => b.kind === 'p')
 }
@@ -13,45 +9,62 @@ function listOf(blocks: Block[]) {
   return blocks.find((b): b is Extract<Block, { kind: 'list' }> => b.kind === 'list')
 }
 
-// 考核过程（压入页）：题目背景保持原文，五步从列表改排为流程节点——
-// 每步展示步骤名、该步要做什么（正本原文）与产生什么结果（展示层标注）；末尾接评估标准的入口
+// 流程帮助页（压入页）：四步流程 + 期末考六条判据 + 面试四维度摘要
 function Process() {
-  const brief = section('brief')
-  const proc = section('process')
+  const scoring = section('scoring')
+  const teaching = section('teaching')
+  const evaluation = section('evaluation')
 
-  if (!proc) return null
-  const intro = pOf(proc.blocks)
-  const list = listOf(proc.blocks)
+  const scoringText = scoring && pOf(scoring.blocks)
+  const teachingText = teaching && pOf(teaching.blocks)
+  const teachingSteps = teaching && listOf(teaching.blocks)
+  const dims = evaluation && listOf(evaluation.blocks)
 
   return (
     <>
-      {brief && <SectionView section={brief} />}
       <section className="section">
-        <h2>{proc.title}</h2>
-        {intro && <p>{intro.text}</p>}
-        {list && (
-          <ol className="flowList">
-            {list.items.map((item, index) => {
-              const step = STEP_RESULTS.find(s => s.name === item.name)
-              return (
-                <li className="flowNode" key={item.name}>
-                  <div className="stepHead">
-                    <span className="stepNum">{index + 1}</span>
-                    <span className="stepName">{item.name}</span>
-                  </div>
-                  <p className="stepDetail">{item.detail}</p>
-                  {step && <p className="stepResult">结果：{step.result}</p>}
-                </li>
-              )
-            })}
+        <h2>招聘流程</h2>
+        <ol className="flowList">
+          {HIRING_FLOW.map((step, index) => (
+            <li className="flowNode" key={step.name}>
+              <div className="stepHead">
+                <span className="stepNum">{index + 1}</span>
+                <span className="stepName">{step.name}</span>
+              </div>
+              <p className="stepDetail">{step.detail}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="section">
+        <h2>期末考六条判据</h2>
+        {teachingText && <p>{teachingText.text}</p>}
+        {scoringText && <p>{scoringText.text}</p>}
+        {teachingSteps && (
+          <ol>
+            {teachingSteps.items.map((item) => (
+              <li key={item.name}>
+                <strong>{item.name}</strong>：{item.detail}
+              </li>
+            ))}
           </ol>
         )}
       </section>
-      <nav className="entryRow" aria-label="考核内容">
-        <Link to={ROUTE_PATHS.scoring} className="entryLink">
-          评估标准与结果 →
-        </Link>
-      </nav>
+
+      <section className="section">
+        <h2>面试四维度</h2>
+        {dims && (
+          <div className="dimGrid">
+            {dims.items.map((item) => (
+              <div className="dimCard" key={item.name}>
+                <h3>{item.name}</h3>
+                <p>{item.detail}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </>
   )
 }

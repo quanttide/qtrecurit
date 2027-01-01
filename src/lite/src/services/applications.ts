@@ -83,9 +83,38 @@ const PROVIDER_MESSAGE_ZH: Record<string, string> = {
 
 export const APPLICATION_STATUS_LABELS: Record<string, string> = {
   submitted: '已提交',
-  reviewing: '审核中',
-  accepted: '已通过',
+  reviewing: '笔试中',
+  accepted: 'Offer 已发',
   rejected: '未通过',
+}
+
+export interface ApplicationStage {
+  stage: string
+  next: string
+}
+
+const APPLICATION_STAGE_MAP: Record<string, ApplicationStage> = {
+  submitted: { stage: '已提交', next: '待安排笔试' },
+  '已提交': { stage: '已提交', next: '待安排笔试' },
+  reviewing: { stage: '笔试中', next: '等待笔试结果' },
+  written: { stage: '笔试中', next: '等待笔试结果' },
+  '笔试中': { stage: '笔试中', next: '等待笔试结果' },
+  written_passed: { stage: '笔试通过', next: '可申请面试' },
+  'written-passed': { stage: '笔试通过', next: '可申请面试' },
+  '笔试通过': { stage: '笔试通过', next: '可申请面试' },
+  interviewing: { stage: '面试中', next: '等待面试结果' },
+  interview: { stage: '面试中', next: '等待面试结果' },
+  '面试中': { stage: '面试中', next: '等待面试结果' },
+  offer: { stage: 'Offer', next: 'Offer 已发' },
+  'offer-sent': { stage: 'Offer', next: 'Offer 已发' },
+  accepted: { stage: 'Offer', next: 'Offer 已发' },
+  'Offer': { stage: 'Offer', next: 'Offer 已发' },
+  rejected: { stage: '未通过', next: '可重考一次或关注下一次机会' },
+}
+
+export function applicationStage(status: string): ApplicationStage {
+  const clean = status.trim()
+  return APPLICATION_STAGE_MAP[clean] ?? { stage: clean || '未知', next: '等待更新' }
 }
 
 export function statusLabel(status: string): string {

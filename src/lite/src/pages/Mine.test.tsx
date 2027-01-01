@@ -40,9 +40,11 @@ describe('Mine 本人查进度', () => {
     render(<Mine />)
 
     expect(screen.getByText('看我的申请进度')).toBeInTheDocument()
+    expect(screen.getByText(/还没有查询数据/)).toBeInTheDocument()
     await query(user, 'app_123', 'tok_secret')
 
-    expect(await screen.findByText(/审核中/)).toBeInTheDocument()
+    expect(await screen.findByText(/笔试中/)).toBeInTheDocument()
+    expect(screen.getByText(/下一步：等待笔试结果/)).toBeInTheDocument()
     expect(screen.getByText(/审核回复：安排面谈/)).toBeInTheDocument()
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe(`https://api.quanttide.com/qtrecurit/applications/app_123?token=tok_secret`)

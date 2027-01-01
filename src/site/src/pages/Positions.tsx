@@ -56,12 +56,12 @@ function Positions() {
                 )}
                 <p className="position-tags">
                   <span className="position-tag">{p.employment}</span>
-                  <Link
+                  <a
                     className="position-apply"
-                    to={`/employers/${employer.id}#apply`}
+                    href="https://lite.recurit.quanttide.com/apply"
                   >
                     申请方式 →
-                  </Link>
+                  </a>
                 </p>
               </div>
             ))}
