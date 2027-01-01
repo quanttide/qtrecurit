@@ -9,21 +9,11 @@ export const DEFAULT_API_BASE = 'https://api.quanttide.com/qtrecurit'
 export const NOT_FOUND_MESSAGE = '没查到，编号或凭证不对'
 
 export interface WorkPlanPayload {
-  // 标准模式
   directions?: string[]
   task?: string
   approach?: string
   support?: string
   split?: string
-  // 众包模式
-  course?: string
-  customers?: string
-  channels?: string
-  expected_referrals?: number
-  // 课堂模式
-  plan?: string
-  output?: string
-  deadline?: string
 }
 
 // 与 Provider 的 application 契约同构：正文只提交表单字段，服务端字段一律不提交
@@ -87,12 +77,8 @@ const PROVIDER_MESSAGE_ZH: Record<string, string> = {
   'invalid email': '邮箱格式不正确',
   'invalid internship_type': '意向实习类型不正确',
   'invalid job_type': '意向职务类型不正确',
-  'directions is required': '请选择方向',
   'invalid direction': '方向不正确',
   'task is required': '请填写想做什么',
-  'course is required': '请填写课程',
-  'expected_referrals must be positive': '预计有效推荐数量需填正整数',
-  'output is required': '请填写交付成果',
 }
 
 export const APPLICATION_STATUS_LABELS: Record<string, string> = {

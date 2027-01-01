@@ -107,7 +107,7 @@ export const MATCHED_POSITIONS: MatchedPosition[] = [
       meta: '量潮科技 · 全职',
       lines: [
         { label: '投递要求', text: '实习证明(满1月)✓ · 实习考核通过✓（还差 71 天）' },
-        { label: '过程', text: '标准模式考核 → 三级代表大会与创始人审议。' },
+        { label: '过程', text: '生产实习期末考 → 三级代表大会与创始人审议。' },
         { label: '说明', text: '不保就业，按空缺择优录取。' },
       ],
     },

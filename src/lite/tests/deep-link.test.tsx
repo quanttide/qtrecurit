@@ -10,7 +10,7 @@ describe('深链与错链', () => {
   it('直接打开压入页：正文在、返回在、页签让位；返回落回应聘页', async () => {
     const u = openApp('/process')
     u.seeHeading('具体的考核过程')
-    u.see('选定方向')
+    u.see('完成期末考')
     expect(u.tabs()).toEqual([])
     expect(u.hasBack()).toBe(true)
 

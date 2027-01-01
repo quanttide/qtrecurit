@@ -3,17 +3,15 @@
 // 载荷由 scripts/sync-studio-data.mjs 从 src/lite/data/assessment 生成到
 // assets/assessment/*.json，不手改 JSON、不在此写文案。
 
-/// 三级漏斗的一级（考核页「三级漏斗」）
-class Tier {
-  const Tier({required this.name, required this.owner, required this.description});
+/// 单条路径的一站（考核页「一条路径」：笔试 → 面试 → 试用）
+class PathStage {
+  const PathStage({required this.name, required this.description});
 
   final String name;
-  final String owner;
   final String description;
 
-  factory Tier.fromJson(Map<String, dynamic> json) => Tier(
+  factory PathStage.fromJson(Map<String, dynamic> json) => PathStage(
         name: json['name'] as String,
-        owner: json['owner'] as String,
         description: json['description'] as String,
       );
 }
@@ -33,7 +31,7 @@ class Item {
       );
 }
 
-/// 小节内的一个块，按 site 出现顺序排；四种形态对应站里的 `<p>` / `<ol>` / `<ul>` / 漏斗卡片
+/// 小节内的一个块，按 site 出现顺序排；四种形态对应站里的 `<p>` / `<ol>` / `<ul>` / 单路径卡片
 sealed class Block {
   const Block();
 
@@ -48,10 +46,10 @@ sealed class Block {
               .map((e) => Item.fromJson(e as Map<String, dynamic>))
               .toList(),
         );
-      case 'tiers':
-        return TierFlow(
-          tiers: (json['tiers'] as List<dynamic>)
-              .map((e) => Tier.fromJson(e as Map<String, dynamic>))
+      case 'path':
+        return PathFlow(
+          stages: (json['stages'] as List<dynamic>)
+              .map((e) => PathStage.fromJson(e as Map<String, dynamic>))
               .toList(),
         );
       case 'link':
@@ -77,9 +75,9 @@ class BlockList extends Block {
   final List<Item> items;
 }
 
-class TierFlow extends Block {
-  const TierFlow({required this.tiers});
-  final List<Tier> tiers;
+class PathFlow extends Block {
+  const PathFlow({required this.stages});
+  final List<PathStage> stages;
 }
 
 class LinkBlock extends Block {

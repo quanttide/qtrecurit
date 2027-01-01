@@ -80,12 +80,12 @@ class _BlockView extends StatelessWidget {
               ),
           ],
         );
-      case TierFlow(:final tiers):
+      case PathFlow(:final stages):
         return Column(
           children: [
-            for (var i = 0; i < tiers.length; i++) ...[
-              if (i > 0) const _TierFallback(),
-              _TierCard(tier: tiers[i]),
+            for (var i = 0; i < stages.length; i++) ...[
+              if (i > 0) const _PathArrow(),
+              _PathStageCard(stage: stages[i]),
             ],
           ],
         );
@@ -156,10 +156,10 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
-class _TierCard extends StatelessWidget {
-  const _TierCard({required this.tier});
+class _PathStageCard extends StatelessWidget {
+  const _PathStageCard({required this.stage});
 
-  final Tier tier;
+  final PathStage stage;
 
   @override
   Widget build(BuildContext context) {
@@ -176,33 +176,25 @@ class _TierCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(tier.name, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
-          Text(
-            tier.owner,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          Text(stage.name, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
-          Text(tier.description, style: theme.textTheme.bodySmall),
+          Text(stage.description, style: theme.textTheme.bodySmall),
         ],
       ),
     );
   }
 }
 
-/// 上一级不过淘汰到下一级——文字取自考核页
-class _TierFallback extends StatelessWidget {
-  const _TierFallback();
+/// 下一步的流向——文字取自考核页
+class _PathArrow extends StatelessWidget {
+  const _PathArrow();
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Text(
-        '不过\n↓',
+        '→',
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.labelSmall,
       ),

@@ -266,7 +266,7 @@ func TestApplications_CreateStandardPublic(t *testing.T) {
 		"status": "accepted",
 		"review_note": "fake note",
 		"created_at": "2000-01-01T00:00:00Z",
-		"mode": "标准模式",
+		"mode": "生产实习期末考",
 		"name": "张三",
 		"email": "zhangsan@example.com",
 		"school": "浙江理工大学",
@@ -341,36 +341,34 @@ func TestApplications_CreateByMode(t *testing.T) {
 		want map[string]any
 	}{
 		{
-			name: "众包模式",
+			name: "生产实习期末考",
 			body: `{
-				"mode": "众包模式",
+				"mode": "生产实习期末考",
 				"name": "李四",
 				"email": "lisi@example.com",
 				"internship_type": "实习",
 				"job_type": "市场类",
 				"work_plan": {
-					"course": "量潮数据分析入门",
-					"customers": "高校学生",
-					"channels": "社群与内容平台",
-					"expected_referrals": 3
+					"directions": ["量潮课堂"],
+					"task": "为量潮课堂班课做推广",
+					"approach": "社群与内容平台",
+					"support": "不需要，独立完成",
+					"split": ""
 				}
 			}`,
-			want: map[string]any{"course": "量潮数据分析入门", "expected_referrals": float64(3)},
+			want: map[string]any{"task": "为量潮课堂班课做推广", "approach": "社群与内容平台"},
 		},
 		{
-			name: "课堂模式带默认值",
+			name: "生产实习期末考带默认值",
 			body: `{
-				"mode": "课堂模式",
+				"mode": "生产实习期末考",
 				"name": "王五",
 				"email": "wangwu@example.com",
 				"work_plan": {
-					"course": "数据可视化",
-					"plan": "每周完成一章",
-					"output": "一个可视化作品",
-					"deadline": "4 周内"
+					"task": "推广量潮课堂班课"
 				}
 			}`,
-			want: map[string]any{"course": "数据可视化", "output": "一个可视化作品"},
+			want: map[string]any{"task": "推广量潮课堂班课"},
 		},
 	}
 	for _, tc := range cases {
@@ -387,12 +385,18 @@ func TestApplications_CreateByMode(t *testing.T) {
 			if v["status"] != "submitted" {
 				t.Errorf("status = %v, want submitted", v["status"])
 			}
-			if tc.name == "课堂模式带默认值" {
+			if tc.name == "生产实习期末考带默认值" {
 				if v["internship_type"] != "实习" || v["job_type"] != "技术类" {
 					t.Errorf("defaults mismatch: %v / %v", v["internship_type"], v["job_type"])
 				}
 			}
 			plan, _ := v["work_plan"].(map[string]any)
+			if tc.name == "生产实习期末考" {
+				dirs, _ := plan["directions"].([]any)
+				if len(dirs) != 1 || dirs[0] != "量潮课堂" {
+					t.Errorf("directions mismatch: %v", plan["directions"])
+				}
+			}
 			for key, want := range tc.want {
 				if plan[key] != want {
 					t.Errorf("work_plan[%s] = %v, want %v", key, plan[key], want)
@@ -408,21 +412,17 @@ func TestApplications_Validation(t *testing.T) {
 		name string
 		body string
 	}{
-		{"missing mode", `{"name":"张三","email":"a@example.com","work_plan":{}}`},
-		{"invalid mode", `{"mode":"新兵模式","name":"张三","email":"a@example.com","work_plan":{}}`},
-		{"missing name", `{"mode":"课堂模式","email":"a@example.com","work_plan":{"course":"c","output":"o"}}`},
-		{"missing email", `{"mode":"课堂模式","name":"张三","work_plan":{"course":"c","output":"o"}}`},
-		{"invalid email", `{"mode":"课堂模式","name":"张三","email":"not-an-email","work_plan":{"course":"c","output":"o"}}`},
-		{"invalid internship type", `{"mode":"课堂模式","name":"张三","email":"a@example.com","internship_type":"临时实习","work_plan":{"course":"c","output":"o"}}`},
-		{"deprecated 教学实习", `{"mode":"课堂模式","name":"张三","email":"a@example.com","internship_type":"教学实习","work_plan":{"course":"c","output":"o"}}`},
-		{"invalid job type", `{"mode":"课堂模式","name":"张三","email":"a@example.com","job_type":"神秘类","work_plan":{"course":"c","output":"o"}}`},
-		{"standard missing directions", `{"mode":"标准模式","name":"张三","email":"a@example.com","work_plan":{"task":"t"}}`},
-		{"standard invalid direction", `{"mode":"标准模式","name":"张三","email":"a@example.com","work_plan":{"directions":["火星"],"task":"t"}}`},
-		{"standard missing task", `{"mode":"标准模式","name":"张三","email":"a@example.com","work_plan":{"directions":["量潮数据"]}}`},
-		{"crowd missing course", `{"mode":"众包模式","name":"张三","email":"a@example.com","work_plan":{"expected_referrals":3}}`},
-		{"crowd non-positive referrals", `{"mode":"众包模式","name":"张三","email":"a@example.com","work_plan":{"course":"c","expected_referrals":0}}`},
-		{"class missing course", `{"mode":"课堂模式","name":"张三","email":"a@example.com","work_plan":{"output":"o"}}`},
-		{"class missing output", `{"mode":"课堂模式","name":"张三","email":"a@example.com","work_plan":{"course":"c"}}`},
+		{"missing mode", `{"name":"张三","email":"a@example.com","work_plan":{"task":"t"}}`},
+		{"invalid mode", `{"mode":"新兵模式","name":"张三","email":"a@example.com","work_plan":{"task":"t"}}`},
+		{"deprecated 标准模式", `{"mode":"标准模式","name":"张三","email":"a@example.com","work_plan":{"task":"t"}}`},
+		{"missing name", `{"mode":"生产实习期末考","email":"a@example.com","work_plan":{"task":"t"}}`},
+		{"missing email", `{"mode":"生产实习期末考","name":"张三","work_plan":{"task":"t"}}`},
+		{"invalid email", `{"mode":"生产实习期末考","name":"张三","email":"not-an-email","work_plan":{"task":"t"}}`},
+		{"invalid internship type", `{"mode":"生产实习期末考","name":"张三","email":"a@example.com","internship_type":"临时实习","work_plan":{"task":"t"}}`},
+		{"deprecated 教学实习", `{"mode":"生产实习期末考","name":"张三","email":"a@example.com","internship_type":"教学实习","work_plan":{"task":"t"}}`},
+		{"invalid job type", `{"mode":"生产实习期末考","name":"张三","email":"a@example.com","job_type":"神秘类","work_plan":{"task":"t"}}`},
+		{"invalid direction", `{"mode":"生产实习期末考","name":"张三","email":"a@example.com","work_plan":{"directions":["火星"],"task":"t"}}`},
+		{"missing task", `{"mode":"生产实习期末考","name":"张三","email":"a@example.com","work_plan":{"directions":["量潮数据"]}}`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -437,7 +437,16 @@ func TestApplications_Validation(t *testing.T) {
 		})
 	}
 
-	resp, v := doJSON(t, "POST", srv.URL+"/applications", `{invalid`)
+	// 旧值「标准模式」被拒，返回 400 invalid mode
+	resp, v := doJSON(t, "POST", srv.URL+"/applications", `{"mode":"标准模式","name":"张三","email":"a@example.com","work_plan":{"task":"t"}}`)
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("deprecated mode status: got %d, want 400, body %v", resp.StatusCode, v)
+	}
+	if detail, _ := v["error"].(map[string]any); detail["message"] != "invalid mode" {
+		t.Errorf("deprecated mode message = %v, want invalid mode", detail["message"])
+	}
+
+	resp, v = doJSON(t, "POST", srv.URL+"/applications", `{invalid`)
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Fatalf("invalid json status: got %d, want 400", resp.StatusCode)
 	}
@@ -458,9 +467,9 @@ func TestApplications_FilterAndGet(t *testing.T) {
 		appBody, _ := v["application"].(map[string]any)
 		return appBody["id"].(string)
 	}
-	id1 := create(`{"mode":"标准模式","name":"张三","email":"zhangsan@example.com","work_plan":{"directions":["量潮数据"],"task":"t"}}`)
-	create(`{"mode":"众包模式","name":"李四","email":"lisi@example.com","work_plan":{"course":"c","expected_referrals":3}}`)
-	create(`{"mode":"课堂模式","name":"王五","email":"wangwu@example.com","work_plan":{"course":"c","output":"o"}}`)
+	id1 := create(`{"mode":"生产实习期末考","name":"张三","email":"zhangsan@example.com","work_plan":{"directions":["量潮数据"],"task":"t1"}}`)
+	create(`{"mode":"生产实习期末考","name":"李四","email":"lisi@example.com","work_plan":{"task":"t2"}}`)
+	create(`{"mode":"生产实习期末考","name":"王五","email":"wangwu@example.com","work_plan":{"task":"t3"}}`)
 
 	// 无凭证 / 非管理员不可读内部列表
 	resp, _ := doJSON(t, "GET", srv.URL+"/applications", "")
@@ -475,9 +484,13 @@ func TestApplications_FilterAndGet(t *testing.T) {
 	if all := doListAdmin(t, srv.URL+"/applications"); len(all) != 3 {
 		t.Fatalf("got %d applications, want 3", len(all))
 	}
-	filtered := doListAdmin(t, srv.URL+"/applications?mode="+url.QueryEscape("众包模式"))
-	if len(filtered) != 1 || filtered[0]["name"] != "李四" {
+	filtered := doListAdmin(t, srv.URL+"/applications?mode="+url.QueryEscape("生产实习期末考"))
+	if len(filtered) != 3 {
 		t.Errorf("mode filter mismatch: %v", filtered)
+	}
+	filtered = doListAdmin(t, srv.URL+"/applications?mode="+url.QueryEscape("众包模式"))
+	if len(filtered) != 0 {
+		t.Errorf("legacy mode filter: got %d, want 0", len(filtered))
 	}
 	// 用原始 UTF-8 查询串直接请求（路径按服务端解码）
 	filtered = doListAdmin(t, srv.URL+"/applications?status=submitted")
@@ -503,7 +516,7 @@ func TestApplications_FilterAndGet(t *testing.T) {
 func TestApplications_UpdateReviewAndDelete(t *testing.T) {
 	srv := newTestServer(t)
 
-	resp, v := doJSON(t, "POST", srv.URL+"/applications", `{"mode":"课堂模式","name":"王五","email":"wangwu@example.com","work_plan":{"course":"数据可视化","output":"作品"}}`)
+	resp, v := doJSON(t, "POST", srv.URL+"/applications", `{"mode":"生产实习期末考","name":"王五","email":"wangwu@example.com","work_plan":{"task":"作品"}}`)
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("create status: got %d, want 201", resp.StatusCode)
 	}
@@ -773,7 +786,7 @@ func TestAdminAuth(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("public positions: got %d, want 200", resp.StatusCode)
 	}
-	resp, _ = doJSON(t, "POST", srv.URL+"/applications", `{"mode":"课堂模式","name":"张三","email":"a@example.com","work_plan":{"course":"c","output":"o"}}`)
+	resp, _ = doJSON(t, "POST", srv.URL+"/applications", `{"mode":"生产实习期末考","name":"张三","email":"a@example.com","work_plan":{"task":"t"}}`)
 	if resp.StatusCode != http.StatusCreated {
 		t.Errorf("public application submit: got %d, want 201", resp.StatusCode)
 	}

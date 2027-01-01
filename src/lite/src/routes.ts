@@ -21,7 +21,7 @@ export const TABS = [
 
 export type TabIcon = (typeof TABS)[number]['icon']
 
-// 页签根路径显示底部导航；申请表、我的、考核过程、评估标准、课堂模式、投递材料为压入页
+// 页签根路径显示底部导航；申请表、我的、考核过程、评估标准、笔试期末考、投递材料为压入页
 const TAB_PATHS: string[] = [ROUTE_PATHS.apply, ROUTE_PATHS.resume, ROUTE_PATHS.settings]
 
 export function isTabPath(pathname: string): boolean {

@@ -53,7 +53,7 @@ func rawRequestAuth(t *testing.T, method, url, token string) (int, []byte) {
 func submitApplication(t *testing.T, srv *httptest.Server, name, email string) (map[string]any, string) {
 	t.Helper()
 	body := fmt.Sprintf(`{
-		"mode": "标准模式",
+		"mode": "生产实习期末考",
 		"name": %q,
 		"email": %q,
 		"work_plan": {"directions": ["量潮数据"], "task": "做一个数据看板"}

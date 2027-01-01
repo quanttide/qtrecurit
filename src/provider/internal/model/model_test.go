@@ -80,7 +80,7 @@ func TestApplicationContract(t *testing.T) {
 	app := Application{
 		ID:             "app-1",
 		Status:         "submitted",
-		Mode:           "标准模式",
+		Mode:           "生产实习期末考",
 		Name:           "张三",
 		Email:          "zhangsan@example.com",
 		InternshipType: "实习",
@@ -101,7 +101,7 @@ func TestApplicationContract(t *testing.T) {
 	if err := json.Unmarshal(data, &decoded); err != nil {
 		t.Fatalf("unmarshal application: %v", err)
 	}
-	if decoded["mode"] != "标准模式" || decoded["status"] != "submitted" {
+	if decoded["mode"] != "生产实习期末考" || decoded["status"] != "submitted" {
 		t.Errorf("scalar fields mismatch: %v", decoded)
 	}
 	if _, ok := decoded["school"]; ok {

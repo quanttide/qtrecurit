@@ -136,7 +136,7 @@ Lite 申请页只提交结构化字段，不提交前端生成的邮件文本；
 Application {
   id: string
   status: "submitted" | "reviewing" | "accepted" | "rejected"
-  mode: "标准模式" | "众包模式" | "课堂模式"
+  mode: "生产实习期末考"
   name: string
   email: string
   school?: string
@@ -150,19 +150,17 @@ Application {
 }
 ```
 
-教学实习已废止，仅保留历史记录可读。
+教学实习已废止，仅保留历史记录可读。旧值「标准模式」「众包模式」「课堂模式」仅历史记录可读。
 
-`WorkPlan` 按 `mode` 取不同字段：
+`WorkPlan` 只使用以下字段：
 
-| 模式 | 必填字段 | 可选字段 |
+| 情形 | 必填字段 | 可选字段 |
 |---|---|---|
-| 标准模式 | `directions: string[]`（量潮数据 / 量潮课堂 / 量潮云 / 量潮咨询，至少一项）、`task: string` | `approach`、`support`（默认「不需要，独立完成」）、`split` |
-| 众包模式 | `course: string`、`expected_referrals: number`（正整数） | `customers`、`channels` |
-| 课堂模式 | `course: string`、`output: string` | `plan`、`deadline` |
+| 生产实习期末考 | `task: string` | `directions: string[]`（量潮数据 / 量潮课堂 / 量潮云 / 量潮咨询，可空，空即默认众包推广）、`approach`、`support`（默认「不需要，独立完成」）、`split` |
 
 - `id`、`status`、`created_at`、`updated_at`、`review_note` 由服务端维护；客户端提交时即使带上也会被忽略。
 - `status` 新建时固定为 `submitted`。
-- `name`、`email`、`mode` 必填；`email` 做基本格式校验；其余按模式校验上表必填字段，缺失返回 `400` `VALIDATION_ERROR`。
+- `name`、`email`、`mode`、`task` 必填；`mode` 只接受 `生产实习期末考`，旧值返回 `400` `invalid mode`；`email` 做基本格式校验；`directions` 非空时逐项校验，缺失必填字段返回 `400` `VALIDATION_ERROR`。
 - 申请记录与候选人档案分开存；何时转为候选人由内部决定，接口不自动合并。
 
 ### 提交（公开）
@@ -172,17 +170,17 @@ POST /applications
 Content-Type: application/json
 ```
 
-标准模式示例：
+生产实习期末考示例（自选方向）：
 
 ```json
 {
-  "mode": "标准模式",
+  "mode": "生产实习期末考",
   "name": "张三",
   "email": "zhangsan@example.com",
   "school": "浙江理工大学",
   "internship_type": "实习",
   "job_type": "技术类",
-  "job_title": "数据工程师",
+  "job_title": "架构师",
   "work_plan": {
     "directions": ["量潮数据"],
     "task": "为一家中小电商完成销售数据看板",
@@ -193,38 +191,21 @@ Content-Type: application/json
 }
 ```
 
-众包模式示例：
+生产实习期末考示例（默认众包推广题目）：
 
 ```json
 {
-  "mode": "众包模式",
+  "mode": "生产实习期末考",
   "name": "李四",
   "email": "lisi@example.com",
   "internship_type": "实习",
   "job_type": "市场类",
   "work_plan": {
-    "course": "量潮数据分析入门",
-    "customers": "高校学生",
-    "channels": "社群与内容平台",
-    "expected_referrals": 3
-  }
-}
-```
-
-课堂模式示例：
-
-```json
-{
-  "mode": "课堂模式",
-  "name": "王五",
-  "email": "wangwu@example.com",
-  "internship_type": "实习",
-  "job_type": "技术类",
-  "work_plan": {
-    "course": "数据可视化",
-    "plan": "每周完成一章并输出练习",
-    "output": "一个包含自己创造的可视化作品",
-    "deadline": "4 周内"
+    "directions": [],
+    "task": "为量潮课堂班课做推广，找一位真实客户完成交付",
+    "approach": "社群与内容平台",
+    "support": "不需要，独立完成",
+    "split": ""
   }
 }
 ```

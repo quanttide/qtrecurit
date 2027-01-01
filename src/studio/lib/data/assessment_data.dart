@@ -4,7 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../models/assessment.dart';
 
-/// 考核标准的节次顺序，与 site 考核页一致（漏斗 → 题目 → 五步 → 评估 → 评分 → 教学实习）
+/// 考核标准的节次顺序，与 site 考核页一致（一条路径 → 题目 → 五步 → 评估 → 评分 → 笔试期末考）
 const List<String> sectionOrder = [
   'tiers',
   'brief',

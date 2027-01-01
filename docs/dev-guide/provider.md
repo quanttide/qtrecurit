@@ -7,7 +7,7 @@
 - 路由不带 `/api/v1` 之类版本前缀：`/healthz`、`/policies`、`/policies/{id}`、`/criteria`、`/criteria/{id}`、`/positions`、`/positions/{id}`、`/applications`、`/applications/{id}`、`/candidates`、`/candidates/{id}`。
 - `POST /applications` 是 Lite 唯一数据入口：公开提交，接收结构化申请字段（`mode` / `name` / `email` / `internship_type` / `job_type` / 按模式的 `work_plan`）；`id` / `status` / `review_note` / 时间戳由服务端维护，客户端伪造值必须被忽略。
 - `GET/PUT/DELETE /applications` 与 `GET /applications/{id}` 为内部管理员接口；`PUT` 只允许改 `status` 与 `review_note`，申请正文不可改写。
-- 申请模式为 `标准模式` / `众包模式` / `课堂模式`，各模式 `work_plan` 必填字段按 `docs/api-references/provider.md` 校验；缺失或非法返回 `400` `VALIDATION_ERROR`。
+- 申请模式为 `生产实习期末考`，`work_plan` 必填字段按 `docs/api-references/provider.md` 校验；`mode` 旧值或缺失必填字段返回 `400` `VALIDATION_ERROR`。
 - 错误体统一为 `{"error":{"code":"...","message":"..."}}`；身份云错误沿用 toolkit 的 `token_revoked` / `token_expired` / `authorization_required` / `auth_upstream_unavailable`。
 - 旧接口已删除：`GET /assessments`、`GET /assessments/{id}`、`GET /me`、`PUT /me/position`、`POST /me/records`、`POST/DELETE /candidates/{id}/query-token` 必须返回 `404`。
 

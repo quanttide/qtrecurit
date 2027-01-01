@@ -26,7 +26,7 @@ func NewApplicationHandler(st store.Store) *ApplicationHandler {
 }
 
 var (
-	allowedModes      = map[string]bool{"标准模式": true, "众包模式": true, "课堂模式": true}
+	allowedModes      = map[string]bool{"生产实习期末考": true}
 	allowedInternsips = map[string]bool{"实习": true}
 	allowedJobTypes   = map[string]bool{"技术类": true, "产品类": true, "市场类": true, "职能类": true, "管理类": true}
 	allowedDirections = map[string]bool{"量潮数据": true, "量潮课堂": true, "量潮云": true, "量潮咨询": true}
@@ -301,33 +301,13 @@ func validateApplication(app model.Application) string {
 	}
 
 	plan := app.WorkPlan
-	switch app.Mode {
-	case "标准模式":
-		if len(plan.Directions) == 0 {
-			return "directions is required"
+	for _, direction := range plan.Directions {
+		if !allowedDirections[direction] {
+			return "invalid direction"
 		}
-		for _, direction := range plan.Directions {
-			if !allowedDirections[direction] {
-				return "invalid direction"
-			}
-		}
-		if plan.Task == "" {
-			return "task is required"
-		}
-	case "众包模式":
-		if plan.Course == "" {
-			return "course is required"
-		}
-		if plan.ExpectedReferrals <= 0 {
-			return "expected_referrals must be positive"
-		}
-	case "课堂模式":
-		if plan.Course == "" {
-			return "course is required"
-		}
-		if plan.Output == "" {
-			return "output is required"
-		}
+	}
+	if plan.Task == "" {
+		return "task is required"
 	}
 	return ""
 }

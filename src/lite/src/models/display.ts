@@ -4,17 +4,17 @@
 
 // 考核过程五步的产出（名称锚定 process 小节列表项，顺序即流程顺序）
 export const STEP_RESULTS = [
-  { name: '了解动态', result: '明确可选方向' },
-  { name: '选定方向', result: '确定考核方向' },
-  { name: '申请课题', result: '获得考核任务' },
-  { name: '提交成果', result: '形成交付成果' },
-  { name: '甲方评估', result: '得到评估结果' },
+  { name: '了解动态', result: '明确方向与需求' },
+  { name: '报名生产实习课程', result: '取得期末考资格' },
+  { name: '完成期末考', result: '拿到笔试结果' },
+  { name: '申请面试', result: '进入面试' },
+  { name: '试用观察', result: '得到试用结论' },
 ] as const
 
-// 课堂模式参与路径的两个关键标注（name 锚定 teaching 小节列表项）
+// 期末考四步里的两个关键标注（name 锚定 teaching 小节列表项）
 export const TEACHING_KEYS = [
-  { name: '作品', note: '关键：必须有完整作品，而不只是完成课程学习' },
-  { name: '未选拔', note: '关键：选拔不是学习的终点，未选拔仍然可以继续学习' },
+  { name: '交付', note: '关键：四周内做成并让客户真的用上' },
+  { name: '复盘', note: '关键：提交工作成果，讲清楚过程和产出' },
 ] as const
 
 // 考核台核心命题示意：甲乙方关系来自心态节原文（把自己当专业乙方，把量潮当普通甲方）

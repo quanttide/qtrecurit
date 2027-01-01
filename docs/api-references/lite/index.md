@@ -7,7 +7,7 @@ Lite 是量潮招聘的人才端：微信式外壳，底部三个页签「应聘
 - 应聘：身份、投递资格、能力画像、匹配岗位与岗位详情，见 [talent.md](talent.md)
 - 履历：成果时间线，见 [talent.md](talent.md)
 - 设置：连接状态与开关，见 [talent.md](talent.md)
-- 申请表：选模式、填信息、提交落库 / 生成报名邮件，见 [applyment.md](applyment.md)
+- 申请表：填信息与工作计划书、提交落库 / 生成报名邮件，见 [applyment.md](applyment.md)
 
 地址：[lite.recurit.quanttide.com](https://lite.recurit.quanttide.com)
 
@@ -24,7 +24,7 @@ Lite 是量潮招聘的人才端：微信式外壳，底部三个页签「应聘
 | `/mine` | 我的（看申请进度） | 压入页 | 应聘页「查看我的申请进度」进入；可直接访问 |
 | `/process` | 考核过程 | 帮助压入页 | 直接访问 |
 | `/scoring` | 评估标准与结果 | 帮助压入页 | 直接访问 |
-| `/teaching` | 课堂模式考核标准 | 帮助压入页 | 直接访问 |
+| `/teaching` | 笔试：生产实习课程期末考 | 帮助压入页 | 直接访问 |
 | `/materials` | 投递材料 | 帮助压入页 | 直接访问 |
 | 其余路径 | 重定向回应聘页 | —— | 自动 |
 

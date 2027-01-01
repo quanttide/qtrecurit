@@ -14,7 +14,6 @@ afterEach(() => {
 })
 
 async function fillStandardForm(user: ReturnType<typeof userEvent.setup>) {
-  await user.selectOptions(screen.getByLabelText('考核模式'), '标准模式')
   await user.type(screen.getByLabelText(/姓名/), '张三')
   await user.type(screen.getByLabelText(/邮箱/), 'zhangsan@example.com')
   await user.click(screen.getByRole('button', { name: '量潮数据' }))
@@ -49,7 +48,7 @@ describe('Applyment 提交落库', () => {
     expect(url).toContain('/qtrecurit/applications')
     expect(init.method).toBe('POST')
     const sent = JSON.parse(init.body)
-    expect(sent.mode).toBe('标准模式')
+    expect(sent.mode).toBe('生产实习期末考')
     expect(sent.name).toBe('张三')
     expect(sent.work_plan.task).toBe('完成客户数据分析任务')
     expect(sent.work_plan.directions).toEqual(['量潮数据'])
@@ -63,7 +62,7 @@ describe('Applyment 提交落库', () => {
 
     await user.click(screen.getByRole('button', { name: '提交申请' }))
 
-    expect(screen.getByRole('alert')).toHaveTextContent('请补全：考核模式、姓名、邮箱')
+    expect(screen.getByRole('alert')).toHaveTextContent('请补全：姓名、邮箱、想做什么')
     await waitFor(() => expect(fetchMock).not.toHaveBeenCalled())
   })
 
@@ -91,6 +90,6 @@ describe('Applyment 提交落库', () => {
     await user.click(screen.getByRole('button', { name: '生成邮件' }))
 
     expect(screen.getByText('✓ 已生成，发至 recurit@quanttide.cn')).toBeInTheDocument()
-    expect(screen.getByText('标准模式-张三')).toBeInTheDocument()
+    expect(screen.getByText('生产实习期末考-张三')).toBeInTheDocument()
   })
 })

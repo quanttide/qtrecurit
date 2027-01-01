@@ -78,19 +78,18 @@ describe('候选人动线', () => {
     expect(u.hasBack()).toBe(true)
   })
 
-  it('申请表压入页：选标准模式填写并生成报名邮件', async () => {
+  it('申请表压入页：填写工作计划书并生成报名邮件', async () => {
     const u = openApp('/apply')
 
     u.seeHeading('申请')
     expect(u.tabs()).toEqual([])
     expect(u.hasBack()).toBe(true)
 
-    // 未选模式、没填必填项时给出补全提示
+    // 没填必填项时给出补全提示
     await u.click('生成邮件')
-    u.see('请补全：考核模式、姓名、邮箱')
+    u.see('请补全：姓名、邮箱、想做什么')
 
-    // 选模式后展示对应的工作计划书填写项
-    await u.select('考核模式', '标准模式')
+    u.see('生产实习期末考')
     u.see('工作计划书')
     await u.type(/姓名/, '张三')
     await u.type(/邮箱/, 'zhangsan@example.com')
@@ -100,34 +99,26 @@ describe('候选人动线', () => {
 
     await u.click('生成邮件')
     u.see('✓ 已生成，发至 recurit@quanttide.cn')
-    u.see('标准模式-张三')
+    u.see('生产实习期末考-张三')
     u.see('收件人：recurit@quanttide.cn')
     u.see('方向：量潮数据')
     u.see('想做什么：完成客户数据分析任务')
 
     // 重置清空表单与生成结果
     await u.click('重置')
-    u.notSee('标准模式-张三')
-    u.notSee('工作计划书')
+    u.notSee('生产实习期末考-张三')
+    u.notSee('收件人：recurit@quanttide.cn')
   })
 
-  it('切换众包模式与课堂模式时动态字段随之切换', async () => {
+  it('不选方向时默认按众包推广生成邮件', async () => {
     const u = openApp('/apply')
-    await u.select('考核模式', '众包模式')
-    await u.type(/推广的课程/, '量潮数据分析入门')
-    await u.type(/预计有效推荐数量/, '3')
     await u.type(/姓名/, '李四')
     await u.type(/邮箱/, 'lisi@example.com')
+    await u.type(/想做什么/, '推广量潮课堂班课')
     await u.click('生成邮件')
-    u.see('众包模式-李四')
-    u.see('推广课程：量潮数据分析入门')
-
-    await u.select('考核模式', '课堂模式')
-    await u.type(/选择的课程/, '数据可视化')
-    await u.type(/交付成果/, '一个可视化作品')
-    await u.click('生成邮件')
-    u.see('课堂模式-李四')
-    u.see('交付成果：一个可视化作品')
+    u.see('生产实习期末考-李四')
+    u.see('方向：众包推广')
+    u.see('想做什么：推广量潮课堂班课')
   })
 
   it('复制内容将邮件写入剪贴板', async () => {
@@ -137,11 +128,9 @@ describe('候选人动线', () => {
       value: { writeText },
       configurable: true,
     })
-    await u.select('考核模式', '课堂模式')
     await u.type(/姓名/, '王五')
     await u.type(/邮箱/, 'wangwu@example.com')
-    await u.type(/选择的课程/, '数据可视化')
-    await u.type(/交付成果/, '一个可视化作品')
+    await u.type(/想做什么/, '完成客户交付')
     await u.click('生成邮件')
     await u.click('复制内容')
     await waitFor(() => expect(writeText).toHaveBeenCalled())

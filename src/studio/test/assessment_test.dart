@@ -10,20 +10,18 @@ void main() {
     test('六节按 site 顺序全部解析，文件名与 name 一致', () async {
       final sections = await loadSections();
       expect(sections.map((s) => s.name).toList(), sectionOrder);
-      expect(sections.map((s) => s.title), contains('三级漏斗'));
+      expect(sections.map((s) => s.title), contains('一条路径'));
       expect(sections.map((s) => s.title), contains('评分规则'));
     });
 
-    test('漏斗三级且归属主体对', () async {
+    test('一条路径为笔试、面试、试用', () async {
       final sections = await loadSections();
       final flow = sections
           .firstWhere((s) => s.name == 'tiers')
           .blocks
-          .whereType<TierFlow>()
+          .whereType<PathFlow>()
           .first;
-      expect(flow.tiers.map((t) => t.name), ['正式考核', '教学实习', '学员']);
-      expect(flow.tiers.map((t) => t.owner),
-          ['量潮科技实习', '量潮实训基地', '量潮课堂']);
+      expect(flow.stages.map((s) => s.name), ['笔试', '面试', '试用']);
     });
 
     test('考核过程五步', () async {
@@ -51,14 +49,14 @@ void main() {
       expect(list.items.last.gate, isTrue);
     });
 
-    test('教学实习五步', () async {
+    test('期末考四步', () async {
       final sections = await loadSections();
       final list = sections
           .firstWhere((s) => s.name == 'teaching')
           .blocks
           .whereType<BlockList>()
           .first;
-      expect(list.items.length, 5);
+      expect(list.items.length, 4);
     });
   });
 }

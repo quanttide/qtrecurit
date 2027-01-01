@@ -9,8 +9,8 @@ function listOf(blocks: Block[]) {
   return blocks.find((b): b is Extract<Block, { kind: 'list' }> => b.kind === 'list')
 }
 
-// 课堂模式（压入页）：五项标准改排为参与路径——每步环节名 + 正本原文，
-// 「作品」与「未选拔」两处高亮关键：必须有完整作品；选拔不是学习的终点
+// 笔试：生产实习课程期末考（压入页）：期末考四步排成参与路径——每步环节名 + 正本原文，
+// 「交付」与「复盘」两处高亮关键：让客户真的用上；提交工作成果与过程
 function Teaching() {
   const teaching = section('teaching')
   if (!teaching) return null

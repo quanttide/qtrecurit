@@ -27,7 +27,7 @@ describe('Mine 本人查进度', () => {
         application: {
           id: 'app_123',
           status: 'reviewing',
-          mode: '标准模式',
+          mode: '生产实习期末考',
           name: '张三',
           review_note: '安排面谈',
           created_at: '2026-12-21T02:30:00Z',

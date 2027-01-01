@@ -11,7 +11,7 @@ type Application struct {
 	// Status 是审核状态：submitted / reviewing / accepted / rejected。
 	Status string `json:"status"`
 
-	// Mode 是考核模式：标准模式 / 众包模式 / 课堂模式。
+	// Mode 是考核模式：生产实习期末考（旧值仅历史记录可读）。
 	Mode string `json:"mode"`
 
 	Name string `json:"name"`
@@ -37,26 +37,21 @@ type Application struct {
 	UpdatedAt string `json:"updated_at"`
 }
 
-// WorkPlan 是工作计划书，按考核模式使用不同字段：
-//   - 标准模式：directions / task / approach / support / split
-//   - 众包模式：course / customers / channels / expected_referrals
-//   - 课堂模式：course / plan / output / deadline
+// WorkPlan 是工作计划书：现行生产实习期末考使用 directions / task / approach / support / split；
+// 旧模式的 course / customers / channels / expected_referrals / plan / output / deadline 仅历史记录可读。
 type WorkPlan struct {
-	// 标准模式
 	Directions []string `json:"directions,omitempty"`
 	Task       string   `json:"task,omitempty"`
 	Approach   string   `json:"approach,omitempty"`
 	Support    string   `json:"support,omitempty"`
 	Split      string   `json:"split,omitempty"`
 
-	// 众包模式
+	// 旧记录字段，仅历史记录可读
 	Course            string `json:"course,omitempty"`
 	Customers         string `json:"customers,omitempty"`
 	Channels          string `json:"channels,omitempty"`
 	ExpectedReferrals int    `json:"expected_referrals,omitempty"`
-
-	// 课堂模式
-	Plan     string `json:"plan,omitempty"`
-	Output   string `json:"output,omitempty"`
-	Deadline string `json:"deadline,omitempty"`
+	Plan              string `json:"plan,omitempty"`
+	Output            string `json:"output,omitempty"`
+	Deadline          string `json:"deadline,omitempty"`
 }

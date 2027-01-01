@@ -3,7 +3,7 @@ import { section } from './assessment'
 import type { Block } from './assessment'
 import { CORE_SKETCH, MATERIAL_EXAMPLES, MINE_STATUS, STEP_RESULTS, TEACHING_KEYS } from './display'
 
-// 展示层数据的名称必须锚定正本：流程产出对齐考核过程五步、关键标注落在课堂模式环节上。
+// 展示层数据的名称必须锚定正本：流程产出对齐考核过程五步、关键标注落在期末考四步上。
 // 正本改了这里会红；示意案例只做结构自检（有标题、有条目、挂在两节之后）。
 
 function listOf(name: string) {
@@ -17,11 +17,11 @@ function listOf(name: string) {
 describe('展示层数据锚定正本', () => {
   it('流程产出与考核过程五步逐一对应', () => {
     const names = listOf('process').map(item => item.name)
-    expect(names).toEqual(['了解动态', '选定方向', '申请课题', '提交成果', '甲方评估'])
+    expect(names).toEqual(['了解动态', '报名生产实习课程', '完成期末考', '申请面试', '试用观察'])
     expect(STEP_RESULTS.map(step => step.name)).toEqual(names)
   })
 
-  it('课堂模式两个关键都落在正本环节上', () => {
+  it('期末考两个关键都落在正本环节上', () => {
     const names = listOf('teaching').map(item => item.name)
     for (const key of TEACHING_KEYS) {
       expect(names).toContain(key.name)

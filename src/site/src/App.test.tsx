@@ -12,7 +12,7 @@ describe('页面渲染冒烟', () => {
     { path: '/positions?type=实习', expect: '在招岗位' },
     { path: '/positions?type=兼职', expect: '在招岗位' },
     { path: '/positions/application', expect: '简历要求' },
-    { path: '/positions/assessment', expect: '以真实创业环境为中心的招聘考核机制' },
+    { path: '/positions/assessment', expect: '以生产实习课程期末考为笔试的招聘考核机制' },
     { path: '/employers', expect: '合作雇主' },
     { path: '/employers/qttech', expect: '实习考核方式' },
     { path: '/employers/qttech', expect: '量潮科技' },

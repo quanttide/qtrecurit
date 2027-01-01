@@ -20,22 +20,16 @@ function List({ block }: { block: Extract<Block, { kind: 'list' }> }) {
   return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>
 }
 
-// 三级漏斗：卡片之间是 site 的「不过 ↓」降级标注
-function TierFlow({ block }: { block: Extract<Block, { kind: 'tiers' }> }) {
+// 单条路径：笔试 → 面试 → 试用，按顺序串起来
+function PathFlow({ block }: { block: Extract<Block, { kind: 'path' }> }) {
   return (
-    <div className="tierFlow">
-      {block.tiers.map((tier, index) => (
-        <Fragment key={tier.name}>
-          {index > 0 && (
-            <div className="tierLink">
-              不过
-              <br />↓
-            </div>
-          )}
-          <div className="tierStep">
-            <h4>{tier.name}</h4>
-            <p className="tierOwner">{tier.owner}</p>
-            <p>{tier.description}</p>
+    <div className="pathFlow">
+      {block.stages.map((stage, index) => (
+        <Fragment key={stage.name}>
+          {index > 0 && <div className="pathLink">→</div>}
+          <div className="pathStage">
+            <h4>{stage.name}</h4>
+            <p>{stage.description}</p>
           </div>
         </Fragment>
       ))}
@@ -43,15 +37,15 @@ function TierFlow({ block }: { block: Extract<Block, { kind: 'tiers' }> }) {
   )
 }
 
-// 一个块：site 里的 <p> / <ol> / <ul> / 三级漏斗 / 段末外链，逐块照搬
+// 一个块：site 里的 <p> / <ol> / <ul> / 单路径 / 段末外链，逐块照搬
 function BlockView({ block }: { block: Block }) {
   switch (block.kind) {
     case 'p':
       return <p>{block.text}</p>
     case 'list':
       return <List block={block} />
-    case 'tiers':
-      return <TierFlow block={block} />
+    case 'path':
+      return <PathFlow block={block} />
     case 'link':
       return (
         <p>
