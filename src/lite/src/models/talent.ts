@@ -56,7 +56,7 @@ export const MATCHED_POSITIONS: MatchedPosition[] = [
     id: 'data-engineering-intern',
     title: '数据工程实习生',
     match: { level: 'hi', label: '匹配 92%' },
-    meta: '量潮实训基地 · 实习 · 组队参与',
+    meta: '量潮科技 · 实习 · 组队参与',
     whyLead: '匹配理由：',
     why: [
       { text: '命中「数据清洗 / 数据蓝图」· 交付 ' },
@@ -66,10 +66,10 @@ export const MATCHED_POSITIONS: MatchedPosition[] = [
     ],
     applyable: true,
     detail: {
-      meta: '量潮实训基地 · 实习 · 微型创业式考核',
+      meta: '量潮科技 · 实习 · 微型创业式考核',
       lines: [
         { label: '投递要求', text: '实训证明(满1月)✓ · 方向数据✓ · 交付分≥80✓' },
-        { label: '过程', text: '组队 → 认领任务 → 交付 → 评审计分 → 满3月发实习证明 → 择优转正式实习。' },
+        { label: '过程', text: '组队 → 认领任务 → 交付 → 评审计分 → 满3月发实习证明 → 择优转实习。' },
         { label: '说明', text: '不保就业，按空缺择优录取。' },
       ],
     },
@@ -101,12 +101,12 @@ export const MATCHED_POSITIONS: MatchedPosition[] = [
     title: '全职 · 数据工程师',
     match: { level: 'lo', label: '差条件' },
     meta: '量潮科技 · 全职',
-    locked: '🔒 需「实习证明」+ 正式实习考核通过 · 还差 71 天',
+    locked: '🔒 需「实习证明」+ 实习考核通过 · 还差 71 天',
     applyable: false,
     detail: {
       meta: '量潮科技 · 全职',
       lines: [
-        { label: '投递要求', text: '实习证明(满1月)✓ · 正式实习考核通过✓（还差 71 天）' },
+        { label: '投递要求', text: '实习证明(满1月)✓ · 实习考核通过✓（还差 71 天）' },
         { label: '过程', text: '标准模式考核 → 三级代表大会与创始人审议。' },
         { label: '说明', text: '不保就业，按空缺择优录取。' },
       ],

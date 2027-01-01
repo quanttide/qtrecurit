@@ -45,8 +45,8 @@ describe('考核内容库', () => {
     expect(flow.tiers.map((tier) => tier.name)).toEqual(['标准模式', '众包模式', '课堂模式'])
     expect(flow.tiers.map((tier) => tier.owner)).toEqual([
       '量潮科技',
-      '量潮科技 / 量潮实训基地',
-      '量潮实训基地',
+      '量潮科技',
+      '量潮课堂',
     ])
   })
 

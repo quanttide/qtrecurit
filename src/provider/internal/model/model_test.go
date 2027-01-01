@@ -83,7 +83,7 @@ func TestApplicationContract(t *testing.T) {
 		Mode:           "标准模式",
 		Name:           "张三",
 		Email:          "zhangsan@example.com",
-		InternshipType: "正式实习",
+		InternshipType: "实习",
 		JobType:        "技术类",
 		WorkPlan: WorkPlan{
 			Directions: []string{"量潮数据"},

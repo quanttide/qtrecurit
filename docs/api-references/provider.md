@@ -140,7 +140,7 @@ Application {
   name: string
   email: string
   school?: string
-  internship_type: "正式实习"
+  internship_type: "实习"
   job_type: "技术类" | "产品类" | "市场类" | "职能类" | "管理类"
   job_title?: string
   work_plan: WorkPlan
@@ -180,7 +180,7 @@ Content-Type: application/json
   "name": "张三",
   "email": "zhangsan@example.com",
   "school": "浙江理工大学",
-  "internship_type": "正式实习",
+  "internship_type": "实习",
   "job_type": "技术类",
   "job_title": "数据工程师",
   "work_plan": {
@@ -200,7 +200,7 @@ Content-Type: application/json
   "mode": "众包模式",
   "name": "李四",
   "email": "lisi@example.com",
-  "internship_type": "正式实习",
+  "internship_type": "实习",
   "job_type": "市场类",
   "work_plan": {
     "course": "量潮数据分析入门",
@@ -218,7 +218,7 @@ Content-Type: application/json
   "mode": "课堂模式",
   "name": "王五",
   "email": "wangwu@example.com",
-  "internship_type": "正式实习",
+  "internship_type": "实习",
   "job_type": "技术类",
   "work_plan": {
     "course": "数据可视化",

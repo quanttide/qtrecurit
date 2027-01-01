@@ -17,7 +17,7 @@ const payload: ApplicationPayload = {
   name: '张三',
   email: 'zhangsan@example.com',
   school: '量潮大学',
-  internship_type: '正式实习',
+  internship_type: '实习',
   job_type: '技术类',
   job_title: '',
   work_plan: { directions: ['量潮数据'], task: '完成客户数据分析任务', approach: '两周内交付报表' },

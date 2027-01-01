@@ -15,13 +15,13 @@ function Assessment() {
           <div className="tier-link">不过<br />↓</div>
           <div className="tier-step">
             <h4>众包模式</h4>
-            <p className="tier-owner">量潮科技 / 量潮实训基地</p>
+            <p className="tier-owner">量潮科技</p>
             <p>为量潮课堂班课做推广，按客户初次购买实际支付的课程费用的 10% 计提提成，累计满 100 元后以现金结算。推广人可以是公司成员、实训基地成员、招聘渠道人员、众包人员与课堂成员。</p>
           </div>
           <div className="tier-link">不过<br />↓</div>
           <div className="tier-step">
             <h4>课堂模式</h4>
-            <p className="tier-owner">量潮实训基地</p>
+            <p className="tier-owner">量潮课堂</p>
             <p>任选量潮课堂的一个课程，完成一个完整的作品，即可有机会选拔为班委，带领其他人一起学习；作品经对应班级的代表大会审议。报名入口 recurit@quanttide.cn。</p>
           </div>
         </div>
@@ -61,7 +61,7 @@ function Assessment() {
         </ol>
 
         <h3>课堂模式考核标准</h3>
-        <p>课堂模式由量潮实训基地组织，任选一个课程，完成一个完整的作品，即可有机会选拔为班委。</p>
+        <p>课堂模式由量潮课堂组织，任选一个课程，完成一个完整的作品，即可有机会选拔为班委。</p>
         <ol>
           <li><strong>选课</strong>：任选量潮课堂的一个课程，课程全部通过 class.quanttide.com 访问。</li>
           <li><strong>作品</strong>：完成一个完整的作品，作品必须包含自己的创造——复现课程示例不计。</li>

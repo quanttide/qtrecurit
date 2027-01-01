@@ -43,7 +43,7 @@ const INITIAL_FORM: FormState = {
   name: '',
   email: '',
   school: '',
-  itype: '正式实习',
+  itype: '实习',
   jtype: '技术类',
   job: '',
   stdDirs: [],
@@ -152,7 +152,7 @@ function Applyment() {
       name: v(form.name),
       email: v(form.email),
       school: v(form.school),
-      internship_type: v(form.itype) || '正式实习',
+      internship_type: v(form.itype) || '实习',
       job_type: v(form.jtype),
       job_title: v(form.job),
       work_plan: workPlan,
@@ -196,7 +196,7 @@ function Applyment() {
 
     const name = v(form.name)
     const email = v(form.email)
-    const itype = v(form.itype) || '正式实习'
+    const itype = v(form.itype) || '实习'
     const jtype = v(form.jtype)
     const job = v(form.job)
     const subject = `${mode}-${name}`
@@ -300,7 +300,7 @@ function Applyment() {
               value={form.itype}
               onChange={(event) => setField('itype', event.target.value)}
             >
-              <option value="正式实习">正式实习</option>
+              <option value="实习">实习</option>
             </select>
           </div>
         </div>

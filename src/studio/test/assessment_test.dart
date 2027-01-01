@@ -23,7 +23,7 @@ void main() {
           .first;
       expect(flow.tiers.map((t) => t.name), ['正式考核', '教学实习', '学员']);
       expect(flow.tiers.map((t) => t.owner),
-          ['量潮科技正式实习', '量潮实训基地', '量潮课堂']);
+          ['量潮科技实习', '量潮实训基地', '量潮课堂']);
     });
 
     test('考核过程五步', () async {

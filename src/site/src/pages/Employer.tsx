@@ -74,25 +74,12 @@ function EmployerPage() {
           <strong>{employer.applyEmail}</strong>，邮件主题注明
           「{employer.subjectFormat}」。初审通过者将通知面试。
         </p>
-        {(employer.id === 'qttech' || employer.id === 'qtacademy') && (
+        {employer.id === 'qttech' && (
           <p>
             <Link to="/positions/application">查看简历和求职信要求 →</Link>
           </p>
         )}
       </section>
-
-      {/* 课堂模式考核：与量潮科技的实习考核并列，详情在考核页 */}
-      {employer.id === 'qtacademy' && (
-        <section className="join-section">
-          <h2>课堂模式考核方式</h2>
-          <p>
-            课堂模式是量潮实训基地的培养路径：任选量潮课堂的一个课程，完成一个完整的作品，即可有机会选拔为班委，带领其他人一起学习；作品经对应班级的代表大会审议。报名入口 recurit@quanttide.cn。上一级不过淘汰到下一级——课堂模式未选拔为班委，进入量潮课堂继续学习。
-          </p>
-          <p>
-            <Link to="/positions/assessment">查看完整考核方式 →</Link>
-          </p>
-        </section>
-      )}
 
       {/* 量潮自营的实习考核与兼职流程；后续多雇主时改为按雇主配置 */}
       {employer.id === 'qttech' && (

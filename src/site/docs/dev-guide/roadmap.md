@@ -8,7 +8,7 @@ qtrecurit Site 是**对外招聘门户**：招聘启事（岗位、考核、报�
 
 ## 现状
 
-- 静态数据：`src/site/src/data/positions.ts`（17 个岗位）与 `employers.ts`（量潮科技、量潮实训基地），改岗位要发版
+- 静态数据：`src/site/src/data/positions.ts`（5 个岗位）与 `employers.ts`（量潮科技），改岗位要发版
 - 考核页 `/positions/assessment` 与报名页 `/positions/application` 是考核文字正本（lite 与 studio 的考核载荷由此同步）
 - 首页已有通向 lite 考核台的入口；投递仍为邮件（`hr@quanttide.com`）
 - 页面地图见 `doc/index.md`

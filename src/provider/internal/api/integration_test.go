@@ -270,7 +270,7 @@ func TestApplications_CreateStandardPublic(t *testing.T) {
 		"name": "张三",
 		"email": "zhangsan@example.com",
 		"school": "浙江理工大学",
-		"internship_type": "正式实习",
+		"internship_type": "实习",
 		"job_type": "技术类",
 		"job_title": "数据工程师",
 		"work_plan": {
@@ -308,7 +308,7 @@ func TestApplications_CreateStandardPublic(t *testing.T) {
 	if v["name"] != "张三" || v["email"] != "zhangsan@example.com" || v["school"] != "浙江理工大学" {
 		t.Errorf("basic fields mismatch: %v", v)
 	}
-	if v["job_title"] != "数据工程师" || v["internship_type"] != "正式实习" || v["job_type"] != "技术类" {
+	if v["job_title"] != "数据工程师" || v["internship_type"] != "实习" || v["job_type"] != "技术类" {
 		t.Errorf("job fields mismatch: %v", v)
 	}
 	plan, ok := v["work_plan"].(map[string]any)
@@ -346,7 +346,7 @@ func TestApplications_CreateByMode(t *testing.T) {
 				"mode": "众包模式",
 				"name": "李四",
 				"email": "lisi@example.com",
-				"internship_type": "正式实习",
+				"internship_type": "实习",
 				"job_type": "市场类",
 				"work_plan": {
 					"course": "量潮数据分析入门",
@@ -388,7 +388,7 @@ func TestApplications_CreateByMode(t *testing.T) {
 				t.Errorf("status = %v, want submitted", v["status"])
 			}
 			if tc.name == "课堂模式带默认值" {
-				if v["internship_type"] != "正式实习" || v["job_type"] != "技术类" {
+				if v["internship_type"] != "实习" || v["job_type"] != "技术类" {
 					t.Errorf("defaults mismatch: %v / %v", v["internship_type"], v["job_type"])
 				}
 			}

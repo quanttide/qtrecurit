@@ -16,12 +16,4 @@ export const employers: Employer[] = [
     applyEmail: 'hr@quanttide.com',
     subjectFormat: '姓名-学校-应聘岗位',
   },
-  {
-    id: 'qtacademy',
-    name: '量潮实训基地',
-    intro:
-      '量潮实训基地是量潮的初级岗招聘与培养主体，本身是一个开源组织——你将在量潮开源社区中参与真实项目。基地招聘正式实习，托管量潮科技正式实习的招聘；参与路径为课堂（包括实训）与招聘。实习不收取费用（付费仅适用于量潮课堂课程），不设时限：期满一个月发放实训证明，满三个月发放实习证明；表现优异可经课堂过渡到量潮科技正式实习。',
-    applyEmail: 'hr@quanttide.com',
-    subjectFormat: '姓名-学校-正式实习',
-  },
 ]
