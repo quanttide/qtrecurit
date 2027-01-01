@@ -27,7 +27,7 @@ func NewApplicationHandler(st store.Store) *ApplicationHandler {
 
 var (
 	allowedModes      = map[string]bool{"标准模式": true, "众包模式": true, "课堂模式": true}
-	allowedInternsips = map[string]bool{"正式实习": true, "教学实习": true}
+	allowedInternsips = map[string]bool{"正式实习": true}
 	allowedJobTypes   = map[string]bool{"技术类": true, "产品类": true, "市场类": true, "职能类": true, "管理类": true}
 	allowedDirections = map[string]bool{"量潮数据": true, "量潮课堂": true, "量潮云": true, "量潮咨询": true}
 	allowedStatuses   = map[string]bool{"submitted": true, "reviewing": true, "accepted": true, "rejected": true}

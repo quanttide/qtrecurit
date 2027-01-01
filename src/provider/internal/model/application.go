@@ -20,7 +20,7 @@ type Application struct {
 
 	School string `json:"school,omitempty"`
 
-	// InternshipType 是意向实习类型：正式实习 / 教学实习。
+	// InternshipType 是意向实习类型：正式实习（教学实习已废止，仅历史记录可读）。
 	InternshipType string `json:"internship_type"`
 
 	// JobType 是意向职务类型：技术类 / 产品类 / 市场类 / 职能类 / 管理类。

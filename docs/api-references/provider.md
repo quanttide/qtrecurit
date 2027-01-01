@@ -140,7 +140,7 @@ Application {
   name: string
   email: string
   school?: string
-  internship_type: "正式实习" | "教学实习"
+  internship_type: "正式实习"
   job_type: "技术类" | "产品类" | "市场类" | "职能类" | "管理类"
   job_title?: string
   work_plan: WorkPlan
@@ -149,6 +149,8 @@ Application {
   updated_at: string
 }
 ```
+
+教学实习已废止，仅保留历史记录可读。
 
 `WorkPlan` 按 `mode` 取不同字段：
 
@@ -198,7 +200,7 @@ Content-Type: application/json
   "mode": "众包模式",
   "name": "李四",
   "email": "lisi@example.com",
-  "internship_type": "教学实习",
+  "internship_type": "正式实习",
   "job_type": "市场类",
   "work_plan": {
     "course": "量潮数据分析入门",
@@ -216,7 +218,7 @@ Content-Type: application/json
   "mode": "课堂模式",
   "name": "王五",
   "email": "wangwu@example.com",
-  "internship_type": "教学实习",
+  "internship_type": "正式实习",
   "job_type": "技术类",
   "work_plan": {
     "course": "数据可视化",

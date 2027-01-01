@@ -83,7 +83,7 @@ export const positions: Position[] = [
     employerId: 'qttech',
   },
 
-  // 量潮实训基地——教学实习：全部初级岗；与公司按手艺分层配对（助理 vs 经理），技术手艺由架构师岗承接
+  // 量潮实训基地——正式实习：全部初级岗；与公司按手艺分层配对（助理 vs 经理），技术手艺由架构师岗承接
   {
     id: 'product-assistant',
     name: '产品助理',

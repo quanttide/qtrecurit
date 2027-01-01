@@ -346,7 +346,7 @@ func TestApplications_CreateByMode(t *testing.T) {
 				"mode": "众包模式",
 				"name": "李四",
 				"email": "lisi@example.com",
-				"internship_type": "教学实习",
+				"internship_type": "正式实习",
 				"job_type": "市场类",
 				"work_plan": {
 					"course": "量潮数据分析入门",
@@ -414,6 +414,7 @@ func TestApplications_Validation(t *testing.T) {
 		{"missing email", `{"mode":"课堂模式","name":"张三","work_plan":{"course":"c","output":"o"}}`},
 		{"invalid email", `{"mode":"课堂模式","name":"张三","email":"not-an-email","work_plan":{"course":"c","output":"o"}}`},
 		{"invalid internship type", `{"mode":"课堂模式","name":"张三","email":"a@example.com","internship_type":"临时实习","work_plan":{"course":"c","output":"o"}}`},
+		{"deprecated 教学实习", `{"mode":"课堂模式","name":"张三","email":"a@example.com","internship_type":"教学实习","work_plan":{"course":"c","output":"o"}}`},
 		{"invalid job type", `{"mode":"课堂模式","name":"张三","email":"a@example.com","job_type":"神秘类","work_plan":{"course":"c","output":"o"}}`},
 		{"standard missing directions", `{"mode":"标准模式","name":"张三","email":"a@example.com","work_plan":{"task":"t"}}`},
 		{"standard invalid direction", `{"mode":"标准模式","name":"张三","email":"a@example.com","work_plan":{"directions":["火星"],"task":"t"}}`},

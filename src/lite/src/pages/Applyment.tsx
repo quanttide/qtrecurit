@@ -301,7 +301,6 @@ function Applyment() {
               onChange={(event) => setField('itype', event.target.value)}
             >
               <option value="正式实习">正式实习</option>
-              <option value="教学实习">教学实习</option>
             </select>
           </div>
         </div>
