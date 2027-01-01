@@ -35,7 +35,7 @@ export const positions: Position[] = [
     name: '架构师',
     employment: '实习',
     category: '技术类',
-    duty: '负责系统整体架构设计与技术选型、演进路线与关键技术攻关；把数据建模与端到端交付纳入同一套工程规范（合并原数据工程师与全栈工程师职责）。',
+    duty: '负责系统整体架构设计、技术选型与演进路线、关键技术难题攻关及技术规范制定等工作。',
     employerId: 'qttech',
     capabilities: [
       '把需求磨成规格：第三人照做做不出第二种实现',
