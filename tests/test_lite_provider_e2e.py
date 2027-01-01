@@ -1,6 +1,6 @@
 """端到端：真实浏览器里的 Lite 能通过 CORS 从 Provider 读到岗位数据。
 
-链路：Site 岗位正本 → Provider 种子 → Provider HTTP → 真实构建的 Lite → Chrome 渲染。
+链路：Site 岗位正本 → Provider 岗位数据（对象存储 positions.json）→ Provider HTTP → 真实构建的 Lite → Chrome 渲染。
 不走任何 mock：Lite 构建时注入本地 Provider 地址，页面必须拿到接口数据才能把这些岗位画出来；
 测试 Provider 里额外注入了一个仅在本次测试存在的「端到端验证岗位」金丝雀，确认不是打到了线上 API。
 """
@@ -19,7 +19,7 @@ def test_lite_positions_page_reads_provider_data(lite_e2e, tmp_path):
     resp = requests.get(f"{provider}/positions", timeout=10)
     assert resp.status_code == 200
     positions = resp.json()
-    assert len(positions) >= 18
+    assert len(positions) >= 6
     assert any(p["id"] == canary["id"] for p in positions)
 
     dom = render_in_chrome(f"{lite_origin}/positions", tmp_path)
@@ -29,10 +29,9 @@ def test_lite_positions_page_reads_provider_data(lite_e2e, tmp_path):
     assert "正在加载岗位" not in dom
     assert "岗位暂时加载不出来" not in dom
 
-    # 17 个真实岗位 + 金丝雀都从本地 Provider 取到并渲染出来
+    # 5 个真实岗位 + 金丝雀都从本地 Provider 取到并渲染出来
     assert dom.count('class="positionCard"') == len(positions)
     assert "量潮科技" in dom
-    assert "量潮实训基地" in dom
     for position in positions:
         assert position["name"] in dom, position["id"]
         assert position["duty"] in dom, position["id"]
