@@ -12,6 +12,11 @@ export interface Position {
   // 合作雇主岗位挂 employerId；量潮自营岗位不填
   employerId?: string
   salary?: string
+  // 需求书要点：其余岗位未补前可缺省
+  capabilities?: string[]
+  taskPack?: string[]
+  acceptance?: string[]
+  courseId?: string
 }
 
 // 2026-11 政策：量潮科技=高级岗位（职业身份），实训基地=全部初级岗位（手艺技能），两主体零同名岗
@@ -30,8 +35,28 @@ export const positions: Position[] = [
     name: '架构师',
     employment: '实习',
     category: '技术类',
-    duty: '负责系统整体架构设计、技术选型与演进路线、关键技术难题攻关及技术规范制定等工作。',
+    duty: '负责系统整体架构设计与技术选型、演进路线与关键技术攻关；把数据建模与端到端交付纳入同一套工程规范（合并原数据工程师与全栈工程师职责）。',
     employerId: 'qttech',
+    capabilities: [
+      '把需求磨成规格：第三人照做做不出第二种实现',
+      '架构与技术选型：选什么、为什么、以后怎么演进',
+      '数据建模与可追溯：每条数追得回出处，能用检查证明',
+      '端到端交付：从库到界面到上线跑通',
+      '评审与交接：别人提的改动能评，自己的仓库别人能接手',
+    ],
+    taskPack: [
+      '为一门真实业务写架构方案（含选型理由与演进路线）',
+      '把仓库规矩复制到第二个项目',
+      '把一批数据的验收写成能跑红的检查',
+      '评审一次外部 PR 并把结论落进主分支',
+    ],
+    acceptance: [
+      '规格无歧义：第三人照做不产生第二种实现',
+      '架构方案能指出三个以后会痛的取舍',
+      '验收项能跑出红与绿，人工核对项写明谁核',
+      '交付物他人可接手，复现一次即验收',
+    ],
+    courseId: 'software-engineering',
   },
   {
     id: 'product-manager',
@@ -58,23 +83,7 @@ export const positions: Position[] = [
     employerId: 'qttech',
   },
 
-  // 量潮实训基地——教学实习：全部初级岗；与公司按手艺分层配对（助理 vs 经理），技术手艺由工程师岗承接
-  {
-    id: 'data-engineer',
-    name: '数据工程师',
-    employment: '实习',
-    category: '技术类',
-    duty: '负责系统架构设计、软件编程、算法开发、技术创新及相关技术支持工作。',
-    employerId: 'qtacademy',
-  },
-  {
-    id: 'fullstack-engineer',
-    name: '全栈工程师',
-    employment: '实习',
-    category: '技术类',
-    duty: '负责前后端功能的设计与开发、联调与交付、线上问题排查及全链路技术支持等工作。',
-    employerId: 'qtacademy',
-  },
+  // 量潮实训基地——教学实习：全部初级岗；与公司按手艺分层配对（助理 vs 经理），技术手艺由架构师岗承接
   {
     id: 'product-assistant',
     name: '产品助理',
