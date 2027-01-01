@@ -27,6 +27,9 @@ function Apply() {
         <Link to={ROUTE_PATHS.applyment} className="talentBtn primary">
           开始报名
         </Link>
+        <p className="talentMore">
+          <Link to={ROUTE_PATHS.mine}>查看我的申请进度 →</Link>
+        </p>
       </section>
     </div>
   )
